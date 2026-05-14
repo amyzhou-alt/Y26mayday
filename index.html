@@ -1,0 +1,5859 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<title>Y26 五一节点期（04-24 ~ 05-07）携程 iOS 拉新 · 选品与创意分析（脱敏版）</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --brand: #d9363e;
+    --gray-1:#f7f8fa; --gray-2:#eef0f3; --gray-3:#dcdee1; --gray-6:#86909c; --gray-9:#1d2129;
+    --good:#00b42a; --warn:#ff7d00; --bad:#f53f3f; --blue:#165dff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--gray-1);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--gray-9);font-size:14px;line-height:1.65}
+  .wrap{max-width:1400px;margin:0 auto;padding:28px 20px 64px}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--gray-6);font-size:13px}
+  .card{background:#fff;border-radius:12px;padding:20px 24px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-top:20px}
+  h2{font-size:17px;margin:0 0 14px;padding-left:10px;border-left:4px solid var(--brand)}
+  h3{font-size:15px;margin:18px 0 10px;color:var(--gray-9)}
+  .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:10px}
+  .kpi{background:var(--gray-1);border-radius:10px;padding:14px 16px;border:1px solid var(--gray-2)}
+  .kpi .label{font-size:12px;color:var(--gray-6)}
+  .kpi .val{font-size:20px;font-weight:600;margin-top:4px}
+  .kpi .unit{font-size:12px;color:var(--gray-6);margin-left:4px;font-weight:400}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--gray-2);text-align:right;white-space:nowrap}
+  th{background:var(--gray-1);color:var(--gray-6);font-weight:500;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){text-align:left}
+  tr:hover{background:#fafbfc}
+  .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;line-height:1.6}
+  .tag-hotel{background:#fff1f0;color:#d9363e}
+  .tag-node{background:#fff7e6;color:#d46b08}
+  .tag-general{background:#e8f3ff;color:#165dff}
+  .tag-other{background:#f4f4f5;color:#86909c}
+  .tag-good{background:#e8fff2;color:#00b42a}
+  .tag-warn{background:#fff3e8;color:#ff7d00}
+  .tag-bad{background:#ffece8;color:#f53f3f}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .chart{height:320px}
+  .muted{color:var(--gray-6);font-size:12px}
+  .hl{color:var(--brand);font-weight:600}
+  .ul-insights{margin:0;padding-left:18px}
+  .ul-insights li{margin-bottom:6px}
+  .good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--blue);font-size:13px;padding:4px 0}
+  .legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  .banner{background:linear-gradient(135deg,#fff1f0 0%,#fff 80%);border-left:4px solid var(--brand);padding:12px 16px;border-radius:8px;margin-bottom:8px;font-size:13px}
+  .flag{display:inline-block;width:6px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px}
+  .flag-a{background:var(--good)} .flag-b{background:var(--warn)} .flag-c{background:var(--bad)}
+
+  /* ===== 编辑模式样式 ===== */
+  .edit-toolbar{position:fixed;right:20px;bottom:20px;z-index:9999;display:flex;gap:8px;background:#fff;border-radius:24px;padding:8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.15);border:1px solid var(--gray-2)}
+  .edit-toolbar button{border:none;background:var(--brand);color:#fff;padding:8px 16px;border-radius:18px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+  .edit-toolbar button:hover{opacity:.9}
+  .edit-toolbar button.secondary{background:var(--gray-2);color:var(--gray-9)}
+  .edit-toolbar button.success{background:var(--good)}
+  .edit-toolbar button.ghost{background:transparent;color:var(--gray-6);border:1px solid var(--gray-3)}
+  .edit-toolbar .status{font-size:12px;color:var(--gray-6);align-self:center;padding:0 6px}
+  body.editing [data-editable]{outline:1px dashed var(--brand);outline-offset:2px;border-radius:3px;transition:outline-color .15s}
+  body.editing [data-editable]:hover{outline:1px solid var(--brand);background:#fff5f5}
+  body.editing [data-editable]:focus{outline:2px solid var(--brand);background:#fffbe6;box-shadow:0 0 0 3px rgba(217,54,62,.15)}
+  body.editing .edit-hint{display:block}
+  .edit-hint{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#fff8e1;border:1px solid #ffd591;color:#d46b08;padding:6px 14px;border-radius:18px;font-size:12px;z-index:9998;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+</style>
+</head>
+<body class="">
+<!-- ===== 编辑工具栏 ===== -->
+
+
+
+<div class="wrap">
+  <h1>Y26 五一节点期 携程 iOS 拉新 · 选品与创意分析 <span style="color:#86909c;font-size:14px;font-weight:400;margin-left:8px">2026-04-24 ~ 2026-05-07 · 共 14 天 · 脱敏版</span></h1>
+  <div class="sub">数据：2026-04-24 至 2026-05-07（五一前预热 + 假期 + 节后回流，共 14 天）· 创意维度 · 对比基准为五一节点期大盘 · 优质判定：价值分<b>ROI &gt; 0.0223（大盘）</b><br></div>
+
+  <!-- =============== 1. 大盘 KPI =============== -->
+  <div class="card">
+    <h2>① 五一节点期大盘 KPI（2026-04-24 ~ 05-07，14 天，脱敏）</h2>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">总消耗</div><div class="val">100%<span class="unit">（基准）</span></div></div>
+      <div class="kpi"><div class="label">CTR</div><div class="val">5.35<span class="unit">%</span></div></div>
+      <div class="kpi"><div class="label">激活成本</div><div class="val">53.13<span class="unit">元</span></div></div>
+      <div class="kpi"><div class="label">下单成本（消耗/订单）</div><div class="val">146.30<span class="unit">元</span></div></div>
+      <div class="kpi"><div class="label">下单 UV 成本（消耗/UV）</div><div class="val">303.58<span class="unit">元</span></div></div>
+      <div class="kpi"><div class="label">价值分均值 · ROI</div><div class="val">4.12<span class="unit"> · 0.0223</span></div></div>
+    </div>
+    <div class="banner" style="margin-top:14px">
+      <b>对比 Y26M4（2026-04-01~04-19, 19 天）解读：</b>日均消耗 17.42 万 → 17.94 万（<b>+3%</b>，节点期投放规模相当）；激活成本从 48.87→<b class="hl">53.13 元（+9%）</b>，节点期 CPM 普遍上扬；<b>下单成本从 149.80→<b class="hl">146.30 元（-2%）</b></b>，几乎持平——说明<b>节点期"激活贵但客单高"</b>，价值分均值 4.12（vs Y26M4 的 3.68，<b class="good">+12%</b>）印证了五一用户客单价更高。
+      <br><b>因此本报告优质判定改为</b><b class="hl">"ROI &gt; 大盘 0.0223"单维度</b>——节点期不应苛求绝对激活成本，<b>追求 ROI 才是关键</b>。
+      <br><b>本报告范围：</b>已剔除组件化创意/纯日期测试位等"其他"类（占大盘消耗 0.1%，仅 1 条），基于 <b class="hl">529 个有效商品</b>（502 酒店 + 12 通用 + 15 节点）。Top 1 商品消耗占比 <b class="bad">29.2%</b>，集中度依旧偏高。
+    </div>
+  </div>
+
+  <!-- =============== 2. 创意识别概览 =============== -->
+  <div class="card">
+    <h2>② 创意识别概览</h2>
+    <div class="cols2">
+      <div>
+        <h3>创意分类（仅保留可识别商品）</h3>
+        <p class="muted">五一节点期原始创意 <b>795 个</b>；<b>"其他"类</b>（组件化创意/纯日期测试位）极少，仅 1 条 / 消耗 0.24 万 / 占大盘 0.1%。经 10+ 类噪声词清洗（含 -TFZ-A-开 等节点测试尾缀）+ 同商品多投放变体合并，去重为 <b>529 个有效商品</b>（502 酒店 + 12 通用 + 15 节点）。</p>
+        <table>
+          <thead><tr><th>活动类型</th><th>有效商品数</th><th>消耗占比</th><th>激活占比</th><th>激活成本</th><th>下单成本</th><th>评级</th></tr></thead>
+          <tbody id="tbl-type">
+    <tr>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>178</td>
+      <td>97.08%</td>
+      <td>97.33%</td>
+      <td><span class="tag tag-good">53.0</span></td>
+      <td><span class="tag tag-good">146.0</span></td>
+      <td><span class="warn">观察</span></td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-node">节点活动</span></td>
+      <td>3</td>
+      <td>0.15%</td>
+      <td>0.16%</td>
+      <td><span class="tag tag-good">49.7</span></td>
+      <td><span class="tag tag-warn">209.7</span></td>
+      <td><span class="warn">规模小/下单弱</span></td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-general">通用活动</span></td>
+      <td>6</td>
+      <td>1.11%</td>
+      <td>1.06%</td>
+      <td><span class="tag tag-warn">55.5</span></td>
+      <td><span class="tag tag-warn">167.7</span></td>
+      <td><span class="warn">观察</span></td>
+    </tr></tbody>
+        </table>
+        <p class="muted" style="margin-top:10px">城市识别率 <b>86.9%</b>（沿用 Y26M4 v3 词典：原舍濮院/既下山 SUNYATA/嘉野/YAZA野在山川/柯岩鉴澜阁/三禾稻里/督府雅院阳朔/半渡安那达 等），未识别为冷门长尾（消耗占比&lt;1%）。</p>
+      </div>
+      <div>
+        <h3>酒店商品城市 Top 15（按消耗占比）</h3>
+        <div id="chart-city" class="chart" _echarts_instance_="ec_1778758878681" style="user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0); position: relative;"><div style="position: relative; width: 646px; height: 320px; padding: 0px; margin: 0px; border-width: 0px; cursor: default;"><canvas data-zr-dom-id="zr_0" width="1292" height="640" style="position: absolute; left: 0px; top: 0px; width: 646px; height: 320px; user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0); padding: 0px; margin: 0px; border-width: 0px;"></canvas></div><div class="" style="position: absolute; display: block; border-style: solid; white-space: nowrap; z-index: 9999999; box-shadow: rgba(0, 0, 0, 0.2) 1px 2px 10px; transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.2s cubic-bezier(0.23, 1, 0.32, 1); background-color: rgb(255, 255, 255); border-width: 1px; border-radius: 4px; color: rgb(102, 102, 102); font: 14px / 21px sans-serif; padding: 10px; top: 0px; left: 0px; transform: translate3d(293px, 62px, 0px); border-color: rgb(255, 255, 255); pointer-events: none; visibility: hidden; opacity: 0;"><b>重庆（南岸龙门浩）</b><br>消耗占比：9.49%<br>激活占比：8.96% · 激活成本：¥56.28<br>下单占比：7.89% · 下单成本：¥176.02</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============== 3. 价位分析 =============== -->
+  <div class="card">
+    <h2>③ 酒店价位区间分析</h2>
+    <div class="cols2">
+      <div>
+        <table>
+          <thead><tr><th>价位区间</th><th>商品数</th><th>消耗占比</th><th>激活占比</th><th>下单占比</th><th>激活成本</th><th>下单成本</th></tr></thead>
+          <tbody id="tbl-price">
+    <tr>
+      <td>超奢（1500+）</td>
+      <td>6</td>
+      <td>0.63%</td>
+      <td>0.65%</td>
+      <td>0.77%</td>
+      <td><span class="tag tag-good">50.9</span></td>
+      <td><span class="tag tag-good">118.3</span></td>
+    </tr>
+    <tr>
+      <td>高端（800-1500）</td>
+      <td>33</td>
+      <td>6.38%</td>
+      <td>6.43%</td>
+      <td>6.52%</td>
+      <td><span class="tag tag-good">52.7</span></td>
+      <td><span class="tag tag-good">143.2</span></td>
+    </tr>
+    <tr>
+      <td>中高端（500-900）</td>
+      <td>43</td>
+      <td>22.06%</td>
+      <td>21.70%</td>
+      <td>21.15%</td>
+      <td><span class="tag tag-warn">54.0</span></td>
+      <td><span class="tag tag-warn">152.6</span></td>
+    </tr>
+    <tr>
+      <td>中端（300-600）</td>
+      <td>58</td>
+      <td>47.28%</td>
+      <td>47.62%</td>
+      <td>46.08%</td>
+      <td><span class="tag tag-good">52.7</span></td>
+      <td><span class="tag tag-warn">150.1</span></td>
+    </tr>
+    <tr>
+      <td>民宿轻奢（300-700）</td>
+      <td>36</td>
+      <td>20.65%</td>
+      <td>20.84%</td>
+      <td>22.62%</td>
+      <td><span class="tag tag-good">52.7</span></td>
+      <td><span class="tag tag-good">133.6</span></td>
+    </tr>
+    <tr>
+      <td>经济（&lt;300）</td>
+      <td>2</td>
+      <td>0.09%</td>
+      <td>0.08%</td>
+      <td>0.15%</td>
+      <td><span class="tag tag-warn">57.9</span></td>
+      <td><span class="tag tag-good">85.7</span></td>
+    </tr></tbody>
+        </table>
+        <ul class="ul-insights" style="margin-top:14px;font-size:13px">
+          <li><span class="flag flag-a"></span><b>民宿轻奢（300-700）</b>：消耗占比 20.6%，激活成本 <b class="good">52.66 元</b>、下单成本 <b class="good">133.60 元</b>、ROI <b class="good">0.0243（最高）</b>——<b>五一最稳的中量级池子</b>。</li>
+          <li><span class="flag flag-a"></span><b>超奢（1500+）</b>：消耗占比 0.6%，激活成本 <b class="good">50.91 元</b>、下单成本 <b class="good">118.27 元</b>、ROI 0.0242——<b>规模虽小但效率最优</b>。</li>
+          <li><span class="flag flag-a"></span><b>高端（800-1500）</b>：消耗占比 6.4%，激活成本 52.71、下单成本 143.19、ROI 0.0236——<b>规模适中且高效</b>，可继续维持。</li>
+          <li><span class="flag flag-b"></span><b>中端（300-600）</b>：消耗占比 47.3%（最大池），激活成本 52.74、下单成本 150.09 ≈ 大盘，ROI 0.0220 ≈ 大盘——<b>规模主力但效率持平</b>，需精筛优质单品。</li>
+          <li><span class="flag flag-c"></span><b>中高端（500-900）</b>：消耗占比 22.1%（第二大池），激活成本 <b class="warn">54.01 元</b>、下单成本 <b class="warn">152.62 元</b>、ROI <b class="warn">0.0209（低于大盘）</b>——<b>需逐个商品复盘，剔除 ROI &lt; 0.018 的长尾</b>。</li>
+        </ul>
+      </div>
+      <div id="chart-price" class="chart" _echarts_instance_="ec_1778758878682" style="user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0); position: relative;"><div style="position: relative; width: 646px; height: 320px; padding: 0px; margin: 0px; border-width: 0px;"><canvas data-zr-dom-id="zr_0" width="1292" height="640" style="position: absolute; left: 0px; top: 0px; width: 646px; height: 320px; user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0); padding: 0px; margin: 0px; border-width: 0px;"></canvas></div><div class=""></div></div>
+    </div>
+  </div>
+
+  <!-- =============== 4. 优质商品 TOP30 =============== -->
+  <div class="card">
+    <h2>④ 五一优质选品 TOP 30（ROI &gt; 大盘 0.0223）</h2>
+    <p class="muted">按 ROI 降序，兼顾激活量规模；<b>这份清单是节点后稳定期延续投放的候选池</b>。节点期激活成本普遍偏高（CPM 上扬），不再苛求绝对激活成本，<b>核心看 ROI 是否优于大盘</b>。</p>
+    <table>
+      <thead><tr><th>#</th><th>商品/酒店</th><th>城市</th><th>价位</th><th>消耗占比</th><th>激活占比</th><th>下单占比</th><th>激活成本</th><th>下单成本</th></tr></thead>
+      <tbody id="tbl-top-quality">
+    <tr>
+      <td>1</td>
+      <td><b>宁万湾阿尔雅酒店</b></td>
+      <td>海南（琼海/万宁）</td>
+      <td>中端（300-600）</td>
+      <td>0.13%</td>
+      <td>0.10%</td>
+      <td>0.56%</td>
+      <td><span class="tag tag-warn">66.8</span></td>
+      <td><span class="tag tag-good">33.4</span></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><b>未装-排转化-携程</b></td>
+      <td>-</td>
+      <td>中端（300-600）</td>
+      <td>0.03%</td>
+      <td>0.05%</td>
+      <td>0.10%</td>
+      <td><span class="tag tag-good">30.9</span></td>
+      <td><span class="tag tag-good">45.5</span></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><b>大连金石滩绿发希尔顿度假酒店</b></td>
+      <td>大连</td>
+      <td>高端（800-1500）</td>
+      <td>0.03%</td>
+      <td>0.05%</td>
+      <td>0.16%</td>
+      <td><span class="tag tag-good">31.9</span></td>
+      <td><span class="tag tag-good">29.5</span></td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><b>南山竹海安雲·悦南山温泉度假酒店</b></td>
+      <td>常州（南山竹海）</td>
+      <td>中高端（500-900）</td>
+      <td>0.06%</td>
+      <td>0.06%</td>
+      <td>0.12%</td>
+      <td><span class="tag tag-good">52.0</span></td>
+      <td><span class="tag tag-good">74.2</span></td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><b>西安曲江希尔顿嘉悦里酒店</b></td>
+      <td>西安</td>
+      <td>高端（800-1500）</td>
+      <td>0.04%</td>
+      <td>0.04%</td>
+      <td>0.03%</td>
+      <td><span class="tag tag-good">48.9</span></td>
+      <td><span class="tag tag-warn">146.6</span></td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td><b>香港丽晶酒店-开屏</b></td>
+      <td>香港</td>
+      <td>中端（300-600）</td>
+      <td>0.06%</td>
+      <td>0.08%</td>
+      <td>0.11%</td>
+      <td><span class="tag tag-good">34.6</span></td>
+      <td><span class="tag tag-good">72.9</span></td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td><b>站内-横版大图-激活-桂林和舍湖畔度假民宿</b></td>
+      <td>桂林</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.11%</td>
+      <td>0.12%</td>
+      <td>0.25%</td>
+      <td><span class="tag tag-good">48.5</span></td>
+      <td><span class="tag tag-good">64.3</span></td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td><b>丽江嵌雪楼酒店</b></td>
+      <td>丽江</td>
+      <td>中端（300-600）</td>
+      <td>0.03%</td>
+      <td>0.04%</td>
+      <td>0.06%</td>
+      <td><span class="tag tag-good">41.5</span></td>
+      <td><span class="tag tag-good">70.6</span></td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td><b>邛崃竹上花楸民宿</b></td>
+      <td>成都（邛崃）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.13%</td>
+      <td>0.11%</td>
+      <td>0.15%</td>
+      <td><span class="tag tag-warn">63.8</span></td>
+      <td><span class="tag tag-good">130.2</span></td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td><b>云屯·沐云温泉度假酒店</b></td>
+      <td>-</td>
+      <td>中高端（500-900）</td>
+      <td>0.04%</td>
+      <td>0.05%</td>
+      <td>0.07%</td>
+      <td><span class="tag tag-good">45.0</span></td>
+      <td><span class="tag tag-good">82.5</span></td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td><b>丽呈别院·沙洲野奢营</b></td>
+      <td>-</td>
+      <td>高端（800-1500）</td>
+      <td>0.21%</td>
+      <td>0.19%</td>
+      <td>0.33%</td>
+      <td><span class="tag tag-warn">58.1</span></td>
+      <td><span class="tag tag-good">94.5</span></td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td><b>莫干山裸心谷度假村</b></td>
+      <td>湖州（莫干山）</td>
+      <td>高端（800-1500）</td>
+      <td>0.10%</td>
+      <td>0.13%</td>
+      <td>0.13%</td>
+      <td><span class="tag tag-good">39.7</span></td>
+      <td><span class="tag tag-good">105.4</span></td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td><b>西双版纳稷泽万达文华度假酒店</b></td>
+      <td>西双版纳</td>
+      <td>中高端（500-900）</td>
+      <td>0.11%</td>
+      <td>0.12%</td>
+      <td>0.13%</td>
+      <td><span class="tag tag-good">48.9</span></td>
+      <td><span class="tag tag-good">119.1</span></td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td><b>温泉赛里木湖水云杉野奢酒店</b></td>
+      <td>博州</td>
+      <td>高端（800-1500）</td>
+      <td>0.03%</td>
+      <td>0.04%</td>
+      <td>0.05%</td>
+      <td><span class="tag tag-good">33.9</span></td>
+      <td><span class="tag tag-good">75.3</span></td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td><b>东驿敦煌酒店</b></td>
+      <td>敦煌</td>
+      <td>中端（300-600）</td>
+      <td>0.04%</td>
+      <td>0.05%</td>
+      <td>0.05%</td>
+      <td><span class="tag tag-good">45.0</span></td>
+      <td><span class="tag tag-good">109.9</span></td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td><b>桐庐戴家山8号民宿</b></td>
+      <td>杭州（桐庐）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.05%</td>
+      <td>0.05%</td>
+      <td>0.06%</td>
+      <td><span class="tag tag-warn">55.4</span></td>
+      <td><span class="tag tag-good">127.5</span></td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td><b>普陀山花筑奢·竹香居</b></td>
+      <td>舟山</td>
+      <td>经济（&lt;300）</td>
+      <td>0.06%</td>
+      <td>0.05%</td>
+      <td>0.12%</td>
+      <td><span class="tag tag-warn">62.0</span></td>
+      <td><span class="tag tag-good">74.4</span></td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td><b>娇丽being度假村</b></td>
+      <td>-</td>
+      <td>高端（800-1500）</td>
+      <td>0.26%</td>
+      <td>0.25%</td>
+      <td>0.45%</td>
+      <td><span class="tag tag-warn">54.1</span></td>
+      <td><span class="tag tag-good">83.6</span></td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td><b>图-活动-机票-澳新-429下线</b></td>
+      <td>-</td>
+      <td>中端（300-600）</td>
+      <td>0.03%</td>
+      <td>0.04%</td>
+      <td>0.06%</td>
+      <td><span class="tag tag-good">40.1</span></td>
+      <td><span class="tag tag-good">76.2</span></td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td><b>香格里拉度假村-长滩岛</b></td>
+      <td>海外（长滩岛）</td>
+      <td>高端（800-1500）</td>
+      <td>0.21%</td>
+      <td>0.26%</td>
+      <td>0.41%</td>
+      <td><span class="tag tag-good">43.4</span></td>
+      <td><span class="tag tag-good">76.8</span></td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td><b>青城山·山凹凹里民宿</b></td>
+      <td>成都（青城山）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.05%</td>
+      <td>0.04%</td>
+      <td>0.04%</td>
+      <td><span class="tag tag-warn">56.1</span></td>
+      <td><span class="tag tag-warn">168.4</span></td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td><b>松阳桃野民宿</b></td>
+      <td>丽水（松阳）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.11%</td>
+      <td>0.12%</td>
+      <td>0.19%</td>
+      <td><span class="tag tag-good">48.1</span></td>
+      <td><span class="tag tag-good">85.8</span></td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td><b>福州柱里野奢酒店</b></td>
+      <td>福州</td>
+      <td>高端（800-1500）</td>
+      <td>0.40%</td>
+      <td>0.44%</td>
+      <td>0.51%</td>
+      <td><span class="tag tag-good">48.9</span></td>
+      <td><span class="tag tag-good">116.3</span></td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td><b>黎平龙形冲TEATEL茶主题民宿</b></td>
+      <td>黔东南（黎平）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.06%</td>
+      <td>0.07%</td>
+      <td>0.08%</td>
+      <td><span class="tag tag-good">46.1</span></td>
+      <td><span class="tag tag-good">112.1</span></td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td><b>四季云栖度假酒店(阳朔遇龙河千古情店)</b></td>
+      <td>桂林（阳朔）</td>
+      <td>超奢（1500+）</td>
+      <td>0.23%</td>
+      <td>0.25%</td>
+      <td>0.43%</td>
+      <td><span class="tag tag-good">48.4</span></td>
+      <td><span class="tag tag-good">79.6</span></td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td><b>三亚亚龙湾天域度假酒店</b></td>
+      <td>三亚（亚龙湾）</td>
+      <td>中高端（500-900）</td>
+      <td>0.07%</td>
+      <td>0.05%</td>
+      <td>0.05%</td>
+      <td><span class="tag tag-warn">67.1</span></td>
+      <td><span class="tag tag-warn">209.8</span></td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td><b>张家界天子山眷界·良舍</b></td>
+      <td>张家界</td>
+      <td>中端（300-600）</td>
+      <td>0.09%</td>
+      <td>0.11%</td>
+      <td>0.08%</td>
+      <td><span class="tag tag-good">44.9</span></td>
+      <td><span class="tag tag-warn">176.3</span></td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td><b>莫干山未迟·林栖谷隐度假酒店</b></td>
+      <td>湖州（莫干山）</td>
+      <td>中高端（500-900）</td>
+      <td>0.07%</td>
+      <td>0.08%</td>
+      <td>0.13%</td>
+      <td><span class="tag tag-good">47.6</span></td>
+      <td><span class="tag tag-good">80.0</span></td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td><b>宁波宁海安岚</b></td>
+      <td>宁波（宁海）</td>
+      <td>中端（300-600）</td>
+      <td>0.14%</td>
+      <td>0.14%</td>
+      <td>0.12%</td>
+      <td><span class="tag tag-warn">54.2</span></td>
+      <td><span class="tag tag-warn">170.3</span></td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td><b>泸沽湖漫尘度假民宿</b></td>
+      <td>丽江/凉山（泸沽湖）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.07%</td>
+      <td>0.06%</td>
+      <td>0.06%</td>
+      <td><span class="tag tag-warn">60.5</span></td>
+      <td><span class="tag tag-warn">181.5</span></td>
+    </tr></tbody>
+    </table>
+    <details>
+      <summary>查看全部 73 个优质商品</summary>
+      <table>
+        <thead><tr><th>#</th><th>商品/酒店</th><th>城市</th><th>价位</th><th>消耗占比</th><th>激活占比</th><th>下单占比</th><th>激活成本</th><th>下单成本</th></tr></thead>
+        <tbody id="tbl-quality-all">
+    <tr>
+      <td>1</td>
+      <td><b>小隐·云端露营度假</b></td>
+      <td>台州（天台石梁）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>9.34%</td>
+      <td>9.49%</td>
+      <td>9.85%</td>
+      <td><span class="tag tag-good">52.3</span></td>
+      <td><span class="tag tag-good">138.7</span></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><b>海螺沟爱德峰·夏民宿(燕子沟店)</b></td>
+      <td>甘孜（燕子沟）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>3.92%</td>
+      <td>4.20%</td>
+      <td>5.06%</td>
+      <td><span class="tag tag-good">49.6</span></td>
+      <td><span class="tag tag-good">113.2</span></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><b>山乡后院·野有院</b></td>
+      <td>泰安（道朗）</td>
+      <td>中端（300-600）</td>
+      <td>2.52%</td>
+      <td>2.84%</td>
+      <td>3.15%</td>
+      <td><span class="tag tag-good">47.2</span></td>
+      <td><span class="tag tag-good">116.8</span></td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><b>阿凯缇娅·安隐水时光海景度假酒店</b></td>
+      <td>大理（洱源双廊）</td>
+      <td>中高端（500-900）</td>
+      <td>1.76%</td>
+      <td>1.95%</td>
+      <td>2.09%</td>
+      <td><span class="tag tag-good">47.8</span></td>
+      <td><span class="tag tag-good">122.9</span></td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><b>莫村旅馆</b></td>
+      <td>湖州（莫干山）</td>
+      <td>中端（300-600）</td>
+      <td>1.63%</td>
+      <td>1.60%</td>
+      <td>1.58%</td>
+      <td><span class="tag tag-warn">54.1</span></td>
+      <td><span class="tag tag-warn">150.6</span></td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td><b>乐致·云深度假酒店</b></td>
+      <td>大理（洱海）</td>
+      <td>中高端（500-900）</td>
+      <td>1.36%</td>
+      <td>1.52%</td>
+      <td>1.79%</td>
+      <td><span class="tag tag-good">47.3</span></td>
+      <td><span class="tag tag-good">110.5</span></td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td><b>溧阳艾岚荻海岛沙滩民宿酒店</b></td>
+      <td>常州（溧阳）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>1.32%</td>
+      <td>1.32%</td>
+      <td>1.47%</td>
+      <td><span class="tag tag-warn">53.5</span></td>
+      <td><span class="tag tag-good">131.5</span></td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td><b>天目湖遇·碧波园酒店-TF</b></td>
+      <td>常州（天目湖）</td>
+      <td>中端（300-600）</td>
+      <td>0.56%</td>
+      <td>0.64%</td>
+      <td>0.79%</td>
+      <td><span class="tag tag-good">46.7</span></td>
+      <td><span class="tag tag-good">104.0</span></td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td><b>冰酒店</b></td>
+      <td>海外</td>
+      <td>中端（300-600）</td>
+      <td>0.63%</td>
+      <td>0.60%</td>
+      <td>0.64%</td>
+      <td><span class="tag tag-warn">55.5</span></td>
+      <td><span class="tag tag-good">143.8</span></td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td><b>澳门上葡京</b></td>
+      <td>澳门</td>
+      <td>中端（300-600）</td>
+      <td>0.56%</td>
+      <td>0.58%</td>
+      <td>0.58%</td>
+      <td><span class="tag tag-good">51.4</span></td>
+      <td><span class="tag tag-good">141.3</span></td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td><b>非住不可度假酒店(阳朔旅游度假区店）</b></td>
+      <td>桂林（阳朔）</td>
+      <td>中高端（500-900）</td>
+      <td>0.52%</td>
+      <td>0.51%</td>
+      <td>0.65%</td>
+      <td><span class="tag tag-warn">54.1</span></td>
+      <td><span class="tag tag-good">115.5</span></td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td><b>杭州夕上·虎跑1934酒店</b></td>
+      <td>杭州</td>
+      <td>中端（300-600）</td>
+      <td>0.50%</td>
+      <td>0.50%</td>
+      <td>0.52%</td>
+      <td><span class="tag tag-warn">53.1</span></td>
+      <td><span class="tag tag-good">139.3</span></td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td><b>乌镇乌村稻舍乡村酒店</b></td>
+      <td>嘉兴（乌镇）</td>
+      <td>中端（300-600）</td>
+      <td>0.52%</td>
+      <td>0.47%</td>
+      <td>0.52%</td>
+      <td><span class="tag tag-warn">59.3</span></td>
+      <td><span class="tag tag-good">146.3</span></td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td><b>纤云・Astrum泳池丨甜品・360°悬崖海景音乐温泉酒店（大理洱海店）</b></td>
+      <td>大理</td>
+      <td>高端（800-1500）</td>
+      <td>0.43%</td>
+      <td>0.44%</td>
+      <td>0.57%</td>
+      <td><span class="tag tag-good">50.8</span></td>
+      <td><span class="tag tag-good">108.9</span></td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td><b>福州柱里野奢酒店</b></td>
+      <td>福州</td>
+      <td>高端（800-1500）</td>
+      <td>0.40%</td>
+      <td>0.44%</td>
+      <td>0.51%</td>
+      <td><span class="tag tag-good">48.9</span></td>
+      <td><span class="tag tag-good">116.3</span></td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td><b>苏州书香府邸平江府</b></td>
+      <td>苏州（平江路）</td>
+      <td>中端（300-600）</td>
+      <td>0.37%</td>
+      <td>0.43%</td>
+      <td>0.56%</td>
+      <td><span class="tag tag-good">45.8</span></td>
+      <td><span class="tag tag-good">96.9</span></td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td><b>合肥肥西紫蓬宿集聚星粮驿1953汤泉民宿</b></td>
+      <td>合肥（肥西）</td>
+      <td>中高端（500-900）</td>
+      <td>0.40%</td>
+      <td>0.40%</td>
+      <td>0.57%</td>
+      <td><span class="tag tag-good">52.8</span></td>
+      <td><span class="tag tag-good">104.0</span></td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td><b>南京隐南门东酒店</b></td>
+      <td>南京</td>
+      <td>中端（300-600）</td>
+      <td>0.45%</td>
+      <td>0.40%</td>
+      <td>0.57%</td>
+      <td><span class="tag tag-warn">60.3</span></td>
+      <td><span class="tag tag-good">116.2</span></td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td><b>奢野既来民宿（石塘店）</b></td>
+      <td>台州（温岭石塘）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.38%</td>
+      <td>0.39%</td>
+      <td>0.41%</td>
+      <td><span class="tag tag-good">51.3</span></td>
+      <td><span class="tag tag-good">136.2</span></td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td><b>特卖频道赏花主题</b></td>
+      <td>-</td>
+      <td>-</td>
+      <td>0.38%</td>
+      <td>0.38%</td>
+      <td>0.27%</td>
+      <td><span class="tag tag-warn">53.3</span></td>
+      <td><span class="tag tag-warn">204.2</span></td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td><b>阿那亚三亚澜山酒店</b></td>
+      <td>秦皇岛（阿那亚）</td>
+      <td>中端（300-600）</td>
+      <td>0.32%</td>
+      <td>0.31%</td>
+      <td>0.34%</td>
+      <td><span class="tag tag-warn">55.0</span></td>
+      <td><span class="tag tag-good">140.2</span></td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td><b>弥勒东风韵雅高美憬阁精选酒店</b></td>
+      <td>红河（弥勒）</td>
+      <td>高端（800-1500）</td>
+      <td>0.26%</td>
+      <td>0.31%</td>
+      <td>0.22%</td>
+      <td><span class="tag tag-good">44.0</span></td>
+      <td><span class="tag tag-warn">170.1</span></td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td><b>荔波三屿南庭·La Mere Ancienne·设计师私汤度假美墅（古镇店）</b></td>
+      <td>-</td>
+      <td>-</td>
+      <td>0.32%</td>
+      <td>0.30%</td>
+      <td>0.41%</td>
+      <td><span class="tag tag-warn">57.8</span></td>
+      <td><span class="tag tag-good">114.7</span></td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td><b>莫干山蕨宿温泉美宿（仙潭村景区店）</b></td>
+      <td>湖州（莫干山）</td>
+      <td>中高端（500-900）</td>
+      <td>0.25%</td>
+      <td>0.30%</td>
+      <td>0.29%</td>
+      <td><span class="tag tag-good">44.3</span></td>
+      <td><span class="tag tag-good">126.5</span></td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td><b>云朵·曼路圣托里尼江景度假酒店</b></td>
+      <td>大理（洱海）</td>
+      <td>中高端（500-900）</td>
+      <td>0.26%</td>
+      <td>0.28%</td>
+      <td>0.46%</td>
+      <td><span class="tag tag-good">49.3</span></td>
+      <td><span class="tag tag-good">82.4</span></td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td><b>平潭左岸青岚日出海景庄园</b></td>
+      <td>福州（平潭）</td>
+      <td>中高端（500-900）</td>
+      <td>0.28%</td>
+      <td>0.27%</td>
+      <td>0.37%</td>
+      <td><span class="tag tag-warn">53.9</span></td>
+      <td><span class="tag tag-good">110.3</span></td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td><b>香格里拉度假村-长滩岛</b></td>
+      <td>海外（长滩岛）</td>
+      <td>高端（800-1500）</td>
+      <td>0.21%</td>
+      <td>0.26%</td>
+      <td>0.41%</td>
+      <td><span class="tag tag-good">43.4</span></td>
+      <td><span class="tag tag-good">76.8</span></td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td><b>北京小汤一瓢私汤度假酒店</b></td>
+      <td>北京</td>
+      <td>中高端（500-900）</td>
+      <td>0.24%</td>
+      <td>0.26%</td>
+      <td>0.27%</td>
+      <td><span class="tag tag-good">50.3</span></td>
+      <td><span class="tag tag-good">132.3</span></td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td><b>四季云栖度假酒店(阳朔遇龙河千古情店)</b></td>
+      <td>桂林（阳朔）</td>
+      <td>超奢（1500+）</td>
+      <td>0.23%</td>
+      <td>0.25%</td>
+      <td>0.43%</td>
+      <td><span class="tag tag-good">48.4</span></td>
+      <td><span class="tag tag-good">79.6</span></td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td><b>娇丽being度假村</b></td>
+      <td>-</td>
+      <td>高端（800-1500）</td>
+      <td>0.26%</td>
+      <td>0.25%</td>
+      <td>0.45%</td>
+      <td><span class="tag tag-warn">54.1</span></td>
+      <td><span class="tag tag-good">83.6</span></td>
+    </tr>
+    <tr>
+      <td>31</td>
+      <td><b>龙胜一禾·高岩酒店</b></td>
+      <td>桂林（龙胜）</td>
+      <td>中端（300-600）</td>
+      <td>0.28%</td>
+      <td>0.24%</td>
+      <td>0.25%</td>
+      <td><span class="tag tag-warn">61.7</span></td>
+      <td><span class="tag tag-warn">160.6</span></td>
+    </tr>
+    <tr>
+      <td>32</td>
+      <td><b>安吉杉丘·Send-Chill杉野间私汤度假民宿</b></td>
+      <td>湖州（安吉）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.21%</td>
+      <td>0.21%</td>
+      <td>0.21%</td>
+      <td><span class="tag tag-warn">53.7</span></td>
+      <td><span class="tag tag-good">146.3</span></td>
+    </tr>
+    <tr>
+      <td>33</td>
+      <td><b>丽呈别院·沙洲野奢营</b></td>
+      <td>-</td>
+      <td>高端（800-1500）</td>
+      <td>0.21%</td>
+      <td>0.19%</td>
+      <td>0.33%</td>
+      <td><span class="tag tag-warn">58.1</span></td>
+      <td><span class="tag tag-good">94.5</span></td>
+    </tr>
+    <tr>
+      <td>34</td>
+      <td><b>北海银滩8861滨海度假民宿</b></td>
+      <td>北海</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.20%</td>
+      <td>0.18%</td>
+      <td>0.24%</td>
+      <td><span class="tag tag-warn">59.3</span></td>
+      <td><span class="tag tag-good">124.4</span></td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td><b>普陀山百步壹号海景酒店（普济寺百步沙店）</b></td>
+      <td>舟山</td>
+      <td>中高端（500-900）</td>
+      <td>0.18%</td>
+      <td>0.16%</td>
+      <td>0.14%</td>
+      <td><span class="tag tag-warn">59.4</span></td>
+      <td><span class="tag tag-warn">185.5</span></td>
+    </tr>
+    <tr>
+      <td>36</td>
+      <td><b>普洱倚象山营地暨半山酒店</b></td>
+      <td>宁波（象山）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.11%</td>
+      <td>0.15%</td>
+      <td>0.17%</td>
+      <td><span class="tag tag-good">41.1</span></td>
+      <td><span class="tag tag-good">96.0</span></td>
+    </tr>
+    <tr>
+      <td>37</td>
+      <td><b>北海银滩·悦色民宿</b></td>
+      <td>北海</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.16%</td>
+      <td>0.14%</td>
+      <td>0.15%</td>
+      <td><span class="tag tag-warn">58.4</span></td>
+      <td><span class="tag tag-warn">150.5</span></td>
+    </tr>
+    <tr>
+      <td>38</td>
+      <td><b>宁波宁海安岚</b></td>
+      <td>宁波（宁海）</td>
+      <td>中端（300-600）</td>
+      <td>0.14%</td>
+      <td>0.14%</td>
+      <td>0.12%</td>
+      <td><span class="tag tag-warn">54.2</span></td>
+      <td><span class="tag tag-warn">170.3</span></td>
+    </tr>
+    <tr>
+      <td>39</td>
+      <td><b>大理既下山·兰往洱海酒店</b></td>
+      <td>大理</td>
+      <td>中端（300-600）</td>
+      <td>0.10%</td>
+      <td>0.13%</td>
+      <td>0.11%</td>
+      <td><span class="tag tag-good">38.4</span></td>
+      <td><span class="tag tag-good">127.4</span></td>
+    </tr>
+    <tr>
+      <td>40</td>
+      <td><b>莫干山裸心谷度假村</b></td>
+      <td>湖州（莫干山）</td>
+      <td>高端（800-1500）</td>
+      <td>0.10%</td>
+      <td>0.13%</td>
+      <td>0.13%</td>
+      <td><span class="tag tag-good">39.7</span></td>
+      <td><span class="tag tag-good">105.4</span></td>
+    </tr>
+    <tr>
+      <td>41</td>
+      <td><b>宁波柏悦酒店</b></td>
+      <td>宁波</td>
+      <td>超奢（1500+）</td>
+      <td>0.14%</td>
+      <td>0.13%</td>
+      <td>0.15%</td>
+      <td><span class="tag tag-warn">56.4</span></td>
+      <td><span class="tag tag-good">132.3</span></td>
+    </tr>
+    <tr>
+      <td>42</td>
+      <td><b>赏花酒店7折起 至8.31</b></td>
+      <td>-</td>
+      <td>-</td>
+      <td>0.13%</td>
+      <td>0.13%</td>
+      <td>0.11%</td>
+      <td><span class="tag tag-warn">54.1</span></td>
+      <td><span class="tag tag-warn">170.9</span></td>
+    </tr>
+    <tr>
+      <td>43</td>
+      <td><b>安吉·翻翻庄园·私汤Resorthotel</b></td>
+      <td>湖州（安吉）</td>
+      <td>中高端（500-900）</td>
+      <td>0.11%</td>
+      <td>0.12%</td>
+      <td>0.09%</td>
+      <td><span class="tag tag-good">48.0</span></td>
+      <td><span class="tag tag-warn">185.5</span></td>
+    </tr>
+    <tr>
+      <td>44</td>
+      <td><b>松阳桃野民宿</b></td>
+      <td>丽水（松阳）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.11%</td>
+      <td>0.12%</td>
+      <td>0.19%</td>
+      <td><span class="tag tag-good">48.1</span></td>
+      <td><span class="tag tag-good">85.8</span></td>
+    </tr>
+    <tr>
+      <td>45</td>
+      <td><b>站内-横版大图-激活-桂林和舍湖畔度假民宿</b></td>
+      <td>桂林</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.11%</td>
+      <td>0.12%</td>
+      <td>0.25%</td>
+      <td><span class="tag tag-good">48.5</span></td>
+      <td><span class="tag tag-good">64.3</span></td>
+    </tr>
+    <tr>
+      <td>46</td>
+      <td><b>婺源·院子里设计师美宿</b></td>
+      <td>上饶（婺源）</td>
+      <td>中高端（500-900）</td>
+      <td>0.15%</td>
+      <td>0.12%</td>
+      <td>0.24%</td>
+      <td><span class="tag tag-warn">66.2</span></td>
+      <td><span class="tag tag-good">88.2</span></td>
+    </tr>
+    <tr>
+      <td>47</td>
+      <td><b>西双版纳稷泽万达文华度假酒店</b></td>
+      <td>西双版纳</td>
+      <td>中高端（500-900）</td>
+      <td>0.11%</td>
+      <td>0.12%</td>
+      <td>0.13%</td>
+      <td><span class="tag tag-good">48.9</span></td>
+      <td><span class="tag tag-good">119.1</span></td>
+    </tr>
+    <tr>
+      <td>48</td>
+      <td><b>千岛湖云谷松涧民宿</b></td>
+      <td>杭州（千岛湖）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.08%</td>
+      <td>0.11%</td>
+      <td>0.09%</td>
+      <td><span class="tag tag-good">39.8</span></td>
+      <td><span class="tag tag-good">132.0</span></td>
+    </tr>
+    <tr>
+      <td>49</td>
+      <td><b>邛崃竹上花楸民宿</b></td>
+      <td>成都（邛崃）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.13%</td>
+      <td>0.11%</td>
+      <td>0.15%</td>
+      <td><span class="tag tag-warn">63.8</span></td>
+      <td><span class="tag tag-good">130.2</span></td>
+    </tr>
+    <tr>
+      <td>50</td>
+      <td><b>张家界天子山眷界·良舍</b></td>
+      <td>张家界</td>
+      <td>中端（300-600）</td>
+      <td>0.09%</td>
+      <td>0.11%</td>
+      <td>0.08%</td>
+      <td><span class="tag tag-good">44.9</span></td>
+      <td><span class="tag tag-warn">176.3</span></td>
+    </tr>
+    <tr>
+      <td>51</td>
+      <td><b>五一大牌乐园半价-混投-05.08</b></td>
+      <td>-</td>
+      <td>-</td>
+      <td>0.10%</td>
+      <td>0.11%</td>
+      <td>0.09%</td>
+      <td><span class="tag tag-good">48.0</span></td>
+      <td><span class="tag tag-warn">160.2</span></td>
+    </tr>
+    <tr>
+      <td>52</td>
+      <td><b>宁万湾阿尔雅酒店</b></td>
+      <td>海南（琼海/万宁）</td>
+      <td>中端（300-600）</td>
+      <td>0.13%</td>
+      <td>0.10%</td>
+      <td>0.56%</td>
+      <td><span class="tag tag-warn">66.8</span></td>
+      <td><span class="tag tag-good">33.4</span></td>
+    </tr>
+    <tr>
+      <td>53</td>
+      <td><b>莫干山云端觅境逐溪野奢美宿</b></td>
+      <td>湖州（莫干山）</td>
+      <td>高端（800-1500）</td>
+      <td>0.12%</td>
+      <td>0.10%</td>
+      <td>0.07%</td>
+      <td><span class="tag tag-warn">69.3</span></td>
+      <td><span class="tag tag-bad">259.7</span></td>
+    </tr>
+    <tr>
+      <td>54</td>
+      <td><b>户外游2026</b></td>
+      <td>通用活动</td>
+      <td>中端（300-600）</td>
+      <td>0.10%</td>
+      <td>0.09%</td>
+      <td>0.09%</td>
+      <td><span class="tag tag-warn">58.2</span></td>
+      <td><span class="tag tag-warn">160.0</span></td>
+    </tr>
+    <tr>
+      <td>55</td>
+      <td><b>三亚亚龙湾人间天堂</b></td>
+      <td>三亚（亚龙湾）</td>
+      <td>中端（300-600）</td>
+      <td>0.10%</td>
+      <td>0.09%</td>
+      <td>0.13%</td>
+      <td><span class="tag tag-warn">58.8</span></td>
+      <td><span class="tag tag-good">117.5</span></td>
+    </tr>
+    <tr>
+      <td>56</td>
+      <td><b>香港丽晶酒店-开屏</b></td>
+      <td>香港</td>
+      <td>中端（300-600）</td>
+      <td>0.06%</td>
+      <td>0.08%</td>
+      <td>0.11%</td>
+      <td><span class="tag tag-good">34.6</span></td>
+      <td><span class="tag tag-good">72.9</span></td>
+    </tr>
+    <tr>
+      <td>57</td>
+      <td><b>杭州云中溪民宿(九溪路之江路店）</b></td>
+      <td>杭州</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.09%</td>
+      <td>0.08%</td>
+      <td>0.08%</td>
+      <td><span class="tag tag-warn">60.7</span></td>
+      <td><span class="tag tag-warn">164.8</span></td>
+    </tr>
+    <tr>
+      <td>58</td>
+      <td><b>莫干山未迟·林栖谷隐度假酒店</b></td>
+      <td>湖州（莫干山）</td>
+      <td>中高端（500-900）</td>
+      <td>0.07%</td>
+      <td>0.08%</td>
+      <td>0.13%</td>
+      <td><span class="tag tag-good">47.6</span></td>
+      <td><span class="tag tag-good">80.0</span></td>
+    </tr>
+    <tr>
+      <td>59</td>
+      <td><b>安吉开元嘉乐比度假酒店</b></td>
+      <td>湖州（安吉）</td>
+      <td>中高端（500-900）</td>
+      <td>0.09%</td>
+      <td>0.08%</td>
+      <td>0.09%</td>
+      <td><span class="tag tag-warn">65.3</span></td>
+      <td><span class="tag tag-warn">146.9</span></td>
+    </tr>
+    <tr>
+      <td>60</td>
+      <td><b>黎平龙形冲TEATEL茶主题民宿</b></td>
+      <td>黔东南（黎平）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.06%</td>
+      <td>0.07%</td>
+      <td>0.08%</td>
+      <td><span class="tag tag-good">46.1</span></td>
+      <td><span class="tag tag-good">112.1</span></td>
+    </tr>
+    <tr>
+      <td>61</td>
+      <td><b>恐龙人俱乐部酒店(常州中华恐龙园官方店)</b></td>
+      <td>常州</td>
+      <td>中端（300-600）</td>
+      <td>0.08%</td>
+      <td>0.07%</td>
+      <td>0.10%</td>
+      <td><span class="tag tag-warn">62.3</span></td>
+      <td><span class="tag tag-good">113.6</span></td>
+    </tr>
+    <tr>
+      <td>62</td>
+      <td><b>上海隐居繁华武康路公馆</b></td>
+      <td>上海</td>
+      <td>中端（300-600）</td>
+      <td>0.06%</td>
+      <td>0.07%</td>
+      <td>0.13%</td>
+      <td><span class="tag tag-good">49.6</span></td>
+      <td><span class="tag tag-good">66.8</span></td>
+    </tr>
+    <tr>
+      <td>63</td>
+      <td><b>南山竹海安雲·悦南山温泉度假酒店</b></td>
+      <td>常州（南山竹海）</td>
+      <td>中高端（500-900）</td>
+      <td>0.06%</td>
+      <td>0.06%</td>
+      <td>0.12%</td>
+      <td><span class="tag tag-good">52.0</span></td>
+      <td><span class="tag tag-good">74.2</span></td>
+    </tr>
+    <tr>
+      <td>64</td>
+      <td><b>泸沽湖漫尘度假民宿</b></td>
+      <td>丽江/凉山（泸沽湖）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.07%</td>
+      <td>0.06%</td>
+      <td>0.06%</td>
+      <td><span class="tag tag-warn">60.5</span></td>
+      <td><span class="tag tag-warn">181.5</span></td>
+    </tr>
+    <tr>
+      <td>65</td>
+      <td><b>20250930霞浦天空之城民宿</b></td>
+      <td>宁德（霞浦）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.06%</td>
+      <td>0.06%</td>
+      <td>0.02%</td>
+      <td><span class="tag tag-good">52.8</span></td>
+      <td><span class="tag tag-bad">369.9</span></td>
+    </tr>
+    <tr>
+      <td>66</td>
+      <td><b>享也·Daily life度假美墅（杭州湍口镇店）</b></td>
+      <td>-</td>
+      <td>-</td>
+      <td>0.04%</td>
+      <td>0.06%</td>
+      <td>0.08%</td>
+      <td><span class="tag tag-good">38.2</span></td>
+      <td><span class="tag tag-good">79.4</span></td>
+    </tr>
+    <tr>
+      <td>67</td>
+      <td><b>未装-排转化-携程</b></td>
+      <td>-</td>
+      <td>中端（300-600）</td>
+      <td>0.03%</td>
+      <td>0.05%</td>
+      <td>0.10%</td>
+      <td><span class="tag tag-good">30.9</span></td>
+      <td><span class="tag tag-good">45.5</span></td>
+    </tr>
+    <tr>
+      <td>68</td>
+      <td><b>大连金石滩绿发希尔顿度假酒店</b></td>
+      <td>大连</td>
+      <td>高端（800-1500）</td>
+      <td>0.03%</td>
+      <td>0.05%</td>
+      <td>0.16%</td>
+      <td><span class="tag tag-good">31.9</span></td>
+      <td><span class="tag tag-good">29.5</span></td>
+    </tr>
+    <tr>
+      <td>69</td>
+      <td><b>三亚亚龙湾天域度假酒店</b></td>
+      <td>三亚（亚龙湾）</td>
+      <td>中高端（500-900）</td>
+      <td>0.07%</td>
+      <td>0.05%</td>
+      <td>0.05%</td>
+      <td><span class="tag tag-warn">67.1</span></td>
+      <td><span class="tag tag-warn">209.8</span></td>
+    </tr>
+    <tr>
+      <td>70</td>
+      <td><b>普陀山花筑奢·竹香居</b></td>
+      <td>舟山</td>
+      <td>经济（&lt;300）</td>
+      <td>0.06%</td>
+      <td>0.05%</td>
+      <td>0.12%</td>
+      <td><span class="tag tag-warn">62.0</span></td>
+      <td><span class="tag tag-good">74.4</span></td>
+    </tr>
+    <tr>
+      <td>71</td>
+      <td><b>站内-横版大图-下单-荷悦·麽些雪山设计师度假酒店</b></td>
+      <td>-</td>
+      <td>中高端（500-900）</td>
+      <td>0.04%</td>
+      <td>0.05%</td>
+      <td>0.05%</td>
+      <td><span class="tag tag-good">44.3</span></td>
+      <td><span class="tag tag-good">118.1</span></td>
+    </tr>
+    <tr>
+      <td>72</td>
+      <td><b>桐庐戴家山8号民宿</b></td>
+      <td>杭州（桐庐）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.05%</td>
+      <td>0.05%</td>
+      <td>0.06%</td>
+      <td><span class="tag tag-warn">55.4</span></td>
+      <td><span class="tag tag-good">127.5</span></td>
+    </tr>
+    <tr>
+      <td>73</td>
+      <td><b>东驿敦煌酒店</b></td>
+      <td>敦煌</td>
+      <td>中端（300-600）</td>
+      <td>0.04%</td>
+      <td>0.05%</td>
+      <td>0.05%</td>
+      <td><span class="tag tag-good">45.0</span></td>
+      <td><span class="tag tag-good">109.9</span></td>
+    </tr>
+    <tr>
+      <td>74</td>
+      <td><b>云屯·沐云温泉度假酒店</b></td>
+      <td>-</td>
+      <td>中高端（500-900）</td>
+      <td>0.04%</td>
+      <td>0.05%</td>
+      <td>0.07%</td>
+      <td><span class="tag tag-good">45.0</span></td>
+      <td><span class="tag tag-good">82.5</span></td>
+    </tr>
+    <tr>
+      <td>75</td>
+      <td><b>半渡·安那达野奢度假庄园-复制</b></td>
+      <td>迪庆（香格里拉）</td>
+      <td>高端（800-1500）</td>
+      <td>0.03%</td>
+      <td>0.05%</td>
+      <td>0.05%</td>
+      <td><span class="tag tag-good">36.8</span></td>
+      <td><span class="tag tag-good">101.1</span></td>
+    </tr>
+    <tr>
+      <td>76</td>
+      <td><b>青城山·山凹凹里民宿</b></td>
+      <td>成都（青城山）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.05%</td>
+      <td>0.04%</td>
+      <td>0.04%</td>
+      <td><span class="tag tag-warn">56.1</span></td>
+      <td><span class="tag tag-warn">168.4</span></td>
+    </tr>
+    <tr>
+      <td>77</td>
+      <td><b>温泉赛里木湖水云杉野奢酒店</b></td>
+      <td>博州</td>
+      <td>高端（800-1500）</td>
+      <td>0.03%</td>
+      <td>0.04%</td>
+      <td>0.05%</td>
+      <td><span class="tag tag-good">33.9</span></td>
+      <td><span class="tag tag-good">75.3</span></td>
+    </tr>
+    <tr>
+      <td>78</td>
+      <td><b>四姑娘山仰望星空·Vacilando度假庄园（长坪沟斯古拉神山店）</b></td>
+      <td>阿坝（四姑娘山）</td>
+      <td>高端（800-1500）</td>
+      <td>0.06%</td>
+      <td>0.04%</td>
+      <td>0.05%</td>
+      <td><span class="tag tag-warn">75.2</span></td>
+      <td><span class="tag tag-warn">158.7</span></td>
+    </tr>
+    <tr>
+      <td>79</td>
+      <td><b>图-活动-机票-澳新-429下线</b></td>
+      <td>-</td>
+      <td>中端（300-600）</td>
+      <td>0.03%</td>
+      <td>0.04%</td>
+      <td>0.06%</td>
+      <td><span class="tag tag-good">40.1</span></td>
+      <td><span class="tag tag-good">76.2</span></td>
+    </tr>
+    <tr>
+      <td>80</td>
+      <td><b>西安曲江希尔顿嘉悦里酒店</b></td>
+      <td>西安</td>
+      <td>高端（800-1500）</td>
+      <td>0.04%</td>
+      <td>0.04%</td>
+      <td>0.03%</td>
+      <td><span class="tag tag-good">48.9</span></td>
+      <td><span class="tag tag-warn">146.6</span></td>
+    </tr>
+    <tr>
+      <td>81</td>
+      <td><b>重庆匠庐·风吹云台HOTEL</b></td>
+      <td>安顺（黄果树）</td>
+      <td>中端（300-600）</td>
+      <td>0.04%</td>
+      <td>0.04%</td>
+      <td>0.02%</td>
+      <td><span class="tag tag-warn">53.6</span></td>
+      <td><span class="tag tag-bad">241.0</span></td>
+    </tr>
+    <tr>
+      <td>82</td>
+      <td><b>丽江嵌雪楼酒店</b></td>
+      <td>丽江</td>
+      <td>中端（300-600）</td>
+      <td>0.03%</td>
+      <td>0.04%</td>
+      <td>0.06%</td>
+      <td><span class="tag tag-good">41.5</span></td>
+      <td><span class="tag tag-good">70.6</span></td>
+    </tr>
+    <tr>
+      <td>83</td>
+      <td><b>免签国家酒店5折起</b></td>
+      <td>通用活动</td>
+      <td>中端（300-600）</td>
+      <td>0.03%</td>
+      <td>0.04%</td>
+      <td>0.09%</td>
+      <td><span class="tag tag-good">41.2</span></td>
+      <td><span class="tag tag-good">43.8</span></td>
+    </tr>
+    <tr>
+      <td>84</td>
+      <td><b>半渡·安那达野奢度假庄园</b></td>
+      <td>迪庆（香格里拉）</td>
+      <td>高端（800-1500）</td>
+      <td>0.04%</td>
+      <td>0.03%</td>
+      <td>0.05%</td>
+      <td><span class="tag tag-warn">58.0</span></td>
+      <td><span class="tag tag-good">103.1</span></td>
+    </tr>
+    <tr>
+      <td>85</td>
+      <td><b>花筑奢·灵果铭墅(北海银滩国际客运港店)</b></td>
+      <td>北海</td>
+      <td>经济（&lt;300）</td>
+      <td>0.03%</td>
+      <td>0.03%</td>
+      <td>0.03%</td>
+      <td><span class="tag tag-good">50.4</span></td>
+      <td><span class="tag tag-good">131.0</span></td>
+    </tr>
+    <tr>
+      <td>86</td>
+      <td><b>青城山路之绿谷度假民宿</b></td>
+      <td>成都（青城山）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.03%</td>
+      <td>0.03%</td>
+      <td>0.02%</td>
+      <td><span class="tag tag-warn">56.6</span></td>
+      <td><span class="tag tag-bad">226.4</span></td>
+    </tr>
+    <tr>
+      <td>87</td>
+      <td><b>安吉璞园山居温泉度假民宿</b></td>
+      <td>湖州（安吉）</td>
+      <td>中高端（500-900）</td>
+      <td>0.02%</td>
+      <td>0.02%</td>
+      <td>0.03%</td>
+      <td><span class="tag tag-good">46.8</span></td>
+      <td><span class="tag tag-good">103.0</span></td>
+    </tr></tbody>
+      </table>
+    </details>
+  </div>
+
+  <!-- =============== 5. 消耗TOP30 全景 =============== -->
+  <div class="card">
+    <h2>⑤ 消耗 TOP 30 商品全景（含高耗低效 Blocking 候选）</h2>
+    <p class="muted">按消耗占比降序列出，<span class="good">绿色</span>=两项成本均达标，<span class="warn">橙色</span>=单项达标，<span class="bad">红色</span>=均不达标（建议屏蔽）。判定阈值：激活成本&lt;53.13、下单成本&lt;146.30（大盘均值）。</p>
+    <table>
+      <thead><tr><th>#</th><th>商品/创意</th><th>类型</th><th>城市</th><th>价位</th><th>消耗占比</th><th>激活占比</th><th>下单占比</th><th>激活成本</th><th>下单成本</th><th>评级</th></tr></thead>
+      <tbody id="tbl-top-cost">
+    <tr>
+      <td>1</td>
+      <td><b>原舍·濮院酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>嘉兴（桐乡濮院）</td>
+      <td>中端（300-600）</td>
+      <td>29.17%</td>
+      <td>29.45%</td>
+      <td>27.19%</td>
+      <td><span class="tag tag-good">52.6</span></td>
+      <td><span class="tag tag-warn">156.9</span></td>
+      <td><span class="flag flag-b"></span><span class="warn">部分达标</span></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><b>重庆既下山·SUNYATA度假酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>重庆（南岸龙门浩）</td>
+      <td>中高端（500-900）</td>
+      <td>9.45%</td>
+      <td>8.91%</td>
+      <td>7.89%</td>
+      <td><span class="tag tag-warn">56.4</span></td>
+      <td><span class="tag tag-warn">175.3</span></td>
+      <td><span class="flag flag-c"></span><span class="bad">屏蔽候选</span></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><b>小隐·云端露营度假</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>台州（天台石梁）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>9.34%</td>
+      <td>9.49%</td>
+      <td>9.85%</td>
+      <td><span class="tag tag-good">52.3</span></td>
+      <td><span class="tag tag-good">138.7</span></td>
+      <td><span class="flag flag-a"></span><span class="good">优质</span></td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><b>海螺沟爱德峰·夏民宿(燕子沟店)</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>甘孜（燕子沟）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>3.92%</td>
+      <td>4.20%</td>
+      <td>5.06%</td>
+      <td><span class="tag tag-good">49.6</span></td>
+      <td><span class="tag tag-good">113.2</span></td>
+      <td><span class="flag flag-a"></span><span class="good">优质</span></td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><b>嘉野酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>温州（瓯海三垟湿地）</td>
+      <td>中端（300-600）</td>
+      <td>2.76%</td>
+      <td>2.64%</td>
+      <td>3.03%</td>
+      <td><span class="tag tag-warn">55.6</span></td>
+      <td><span class="tag tag-good">133.5</span></td>
+      <td><span class="flag flag-b"></span><span class="warn">部分达标</span></td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td><b>西江三春里·孟度假酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>黔东南（西江千户苗寨）</td>
+      <td>中高端（500-900）</td>
+      <td>2.54%</td>
+      <td>2.58%</td>
+      <td>2.16%</td>
+      <td><span class="tag tag-good">52.3</span></td>
+      <td><span class="tag tag-warn">171.9</span></td>
+      <td><span class="flag flag-b"></span><span class="warn">部分达标</span></td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td><b>山乡后院·野有院</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>泰安（道朗）</td>
+      <td>中端（300-600）</td>
+      <td>2.52%</td>
+      <td>2.84%</td>
+      <td>3.15%</td>
+      <td><span class="tag tag-good">47.2</span></td>
+      <td><span class="tag tag-good">116.8</span></td>
+      <td><span class="flag flag-a"></span><span class="good">优质</span></td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td><b>阿凯缇娅·安隐水时光海景度假酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>大理（洱源双廊）</td>
+      <td>中高端（500-900）</td>
+      <td>1.76%</td>
+      <td>1.95%</td>
+      <td>2.09%</td>
+      <td><span class="tag tag-good">47.8</span></td>
+      <td><span class="tag tag-good">122.9</span></td>
+      <td><span class="flag flag-a"></span><span class="good">优质</span></td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td><b>莫村旅馆</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>湖州（莫干山）</td>
+      <td>中端（300-600）</td>
+      <td>1.63%</td>
+      <td>1.60%</td>
+      <td>1.58%</td>
+      <td><span class="tag tag-warn">54.1</span></td>
+      <td><span class="tag tag-warn">150.6</span></td>
+      <td><span class="flag flag-c"></span><span class="bad">屏蔽候选</span></td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td><b>乐致·云深度假酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>大理（洱海）</td>
+      <td>中高端（500-900）</td>
+      <td>1.36%</td>
+      <td>1.52%</td>
+      <td>1.79%</td>
+      <td><span class="tag tag-good">47.3</span></td>
+      <td><span class="tag tag-good">110.5</span></td>
+      <td><span class="flag flag-a"></span><span class="good">优质</span></td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td><b>溧阳艾岚荻海岛沙滩民宿酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>常州（溧阳）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>1.32%</td>
+      <td>1.32%</td>
+      <td>1.47%</td>
+      <td><span class="tag tag-warn">53.5</span></td>
+      <td><span class="tag tag-good">131.5</span></td>
+      <td><span class="flag flag-b"></span><span class="warn">部分达标</span></td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td><b>大乐之野·梓庐民宿(肥西店)</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>合肥（肥西）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>1.20%</td>
+      <td>1.09%</td>
+      <td>1.07%</td>
+      <td><span class="tag tag-warn">58.5</span></td>
+      <td><span class="tag tag-warn">164.0</span></td>
+      <td><span class="flag flag-c"></span><span class="bad">屏蔽候选</span></td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td><b>大理泊度海景人文客栈</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>大理</td>
+      <td>中高端（500-900）</td>
+      <td>1.16%</td>
+      <td>1.17%</td>
+      <td>1.35%</td>
+      <td><span class="tag tag-good">52.6</span></td>
+      <td><span class="tag tag-good">125.6</span></td>
+      <td><span class="flag flag-a"></span><span class="good">优质</span></td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td><b>柏乐朗·PARALLOGE大研心林雪山悬崖泳池酒店(丽江古城南门木府店)</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>丽江</td>
+      <td>高端（800-1500）</td>
+      <td>1.04%</td>
+      <td>0.99%</td>
+      <td>0.76%</td>
+      <td><span class="tag tag-warn">55.3</span></td>
+      <td><span class="tag tag-warn">198.5</span></td>
+      <td><span class="flag flag-c"></span><span class="bad">屏蔽候选</span></td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td><b>山泊隐世酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>丽水（松阳）</td>
+      <td>高端（800-1500）</td>
+      <td>0.90%</td>
+      <td>0.96%</td>
+      <td>1.00%</td>
+      <td><span class="tag tag-good">49.9</span></td>
+      <td><span class="tag tag-good">132.0</span></td>
+      <td><span class="flag flag-a"></span><span class="good">优质</span></td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td><b>拾贰澜·VIRAAG _ 傣历1386非遗艺术·River View典藏酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>西双版纳（景洪）</td>
+      <td>中高端（500-900）</td>
+      <td>0.78%</td>
+      <td>0.69%</td>
+      <td>0.59%</td>
+      <td><span class="tag tag-warn">60.4</span></td>
+      <td><span class="tag tag-warn">191.9</span></td>
+      <td><span class="flag flag-c"></span><span class="bad">屏蔽候选</span></td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td><b>口碑榜-北海</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>北海</td>
+      <td>中端（300-600）</td>
+      <td>0.77%</td>
+      <td>0.70%</td>
+      <td>0.61%</td>
+      <td><span class="tag tag-warn">58.0</span></td>
+      <td><span class="tag tag-warn">185.8</span></td>
+      <td><span class="flag flag-c"></span><span class="bad">屏蔽候选</span></td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td><b>安吉悠然九希∙满碗花酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>湖州（安吉）</td>
+      <td>中端（300-600）</td>
+      <td>0.77%</td>
+      <td>0.85%</td>
+      <td>0.84%</td>
+      <td><span class="tag tag-good">48.1</span></td>
+      <td><span class="tag tag-good">132.7</span></td>
+      <td><span class="flag flag-a"></span><span class="good">优质</span></td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td><b>重庆既下山</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>重庆/大理/沙溪（既下山品牌，需看具体店）</td>
+      <td>中端（300-600）</td>
+      <td>0.73%</td>
+      <td>0.76%</td>
+      <td>0.44%</td>
+      <td><span class="tag tag-good">50.9</span></td>
+      <td><span class="tag tag-bad">244.5</span></td>
+      <td><span class="flag flag-b"></span><span class="warn">部分达标</span></td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td><b>新昌山中来信·在云端民宿</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>绍兴（新昌）</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.71%</td>
+      <td>0.66%</td>
+      <td>0.82%</td>
+      <td><span class="tag tag-warn">56.8</span></td>
+      <td><span class="tag tag-good">126.0</span></td>
+      <td><span class="flag flag-b"></span><span class="warn">部分达标</span></td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td><b>杭州觅萩野民宿(西湖店)</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>杭州</td>
+      <td>民宿轻奢（300-700）</td>
+      <td>0.69%</td>
+      <td>0.74%</td>
+      <td>0.78%</td>
+      <td><span class="tag tag-good">50.0</span></td>
+      <td><span class="tag tag-good">130.1</span></td>
+      <td><span class="flag flag-a"></span><span class="good">优质</span></td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td><b>冰酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>海外</td>
+      <td>中端（300-600）</td>
+      <td>0.63%</td>
+      <td>0.60%</td>
+      <td>0.64%</td>
+      <td><span class="tag tag-warn">55.5</span></td>
+      <td><span class="tag tag-good">143.8</span></td>
+      <td><span class="flag flag-b"></span><span class="warn">部分达标</span></td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td><b>九寨绿发希尔顿度假酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>阿坝（九寨沟）</td>
+      <td>高端（800-1500）</td>
+      <td>0.62%</td>
+      <td>0.59%</td>
+      <td>0.52%</td>
+      <td><span class="tag tag-warn">55.1</span></td>
+      <td><span class="tag tag-warn">174.1</span></td>
+      <td><span class="flag flag-c"></span><span class="bad">屏蔽候选</span></td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td><b>天目湖遇·碧波园酒店-TF</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>常州（天目湖）</td>
+      <td>中端（300-600）</td>
+      <td>0.56%</td>
+      <td>0.64%</td>
+      <td>0.79%</td>
+      <td><span class="tag tag-good">46.7</span></td>
+      <td><span class="tag tag-good">104.0</span></td>
+      <td><span class="flag flag-a"></span><span class="good">优质</span></td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td><b>澳门上葡京</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>澳门</td>
+      <td>中端（300-600）</td>
+      <td>0.56%</td>
+      <td>0.58%</td>
+      <td>0.58%</td>
+      <td><span class="tag tag-good">51.4</span></td>
+      <td><span class="tag tag-good">141.3</span></td>
+      <td><span class="flag flag-a"></span><span class="good">优质</span></td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td><b>乌镇乌村稻舍乡村酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>嘉兴（乌镇）</td>
+      <td>中端（300-600）</td>
+      <td>0.52%</td>
+      <td>0.47%</td>
+      <td>0.52%</td>
+      <td><span class="tag tag-warn">59.3</span></td>
+      <td><span class="tag tag-good">146.3</span></td>
+      <td><span class="flag flag-b"></span><span class="warn">部分达标</span></td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td><b>非住不可度假酒店(阳朔旅游度假区店）</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>桂林（阳朔）</td>
+      <td>中高端（500-900）</td>
+      <td>0.52%</td>
+      <td>0.51%</td>
+      <td>0.65%</td>
+      <td><span class="tag tag-warn">54.1</span></td>
+      <td><span class="tag tag-good">115.5</span></td>
+      <td><span class="flag flag-b"></span><span class="warn">部分达标</span></td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td><b>杭州夕上·虎跑1934酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>杭州</td>
+      <td>中端（300-600）</td>
+      <td>0.50%</td>
+      <td>0.50%</td>
+      <td>0.52%</td>
+      <td><span class="tag tag-warn">53.1</span></td>
+      <td><span class="tag tag-good">139.3</span></td>
+      <td><span class="flag flag-b"></span><span class="warn">部分达标</span></td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td><b>苏州畅园有熊酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>苏州</td>
+      <td>中端（300-600）</td>
+      <td>0.49%</td>
+      <td>0.47%</td>
+      <td>0.45%</td>
+      <td><span class="tag tag-warn">55.5</span></td>
+      <td><span class="tag tag-warn">160.0</span></td>
+      <td><span class="flag flag-c"></span><span class="bad">屏蔽候选</span></td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td><b>南京隐南门东酒店</b></td>
+      <td><span class="tag tag-hotel">酒店</span></td>
+      <td>南京</td>
+      <td>中端（300-600）</td>
+      <td>0.45%</td>
+      <td>0.40%</td>
+      <td>0.57%</td>
+      <td><span class="tag tag-warn">60.3</span></td>
+      <td><span class="tag tag-good">116.2</span></td>
+      <td><span class="flag flag-b"></span><span class="warn">部分达标</span></td>
+    </tr></tbody>
+    </table>
+  </div>
+
+  <!-- =============== 6. 创意方法论 =============== -->
+  <div class="card">
+    <h2>⑥ 创意维度方法论（五一节点期沉淀）</h2>
+    <div class="cols3">
+      <div>
+        <h3>🟢 可放量的商品画像</h3>
+        <ul class="ul-insights">
+          <li>🏨 <b>头部大单品验证</b>：原舍·濮院（嘉兴桐乡）独占消耗 29.2%，激活成本 <b class="good">52.62 元（贴近大盘）</b>、下单成本 156.93、ROI 0.0212 达标——<b>仍是节点期主线，可控量持续投放</b></li>
+          <li>🗺️ <b>景区度假酒店爆款</b>：小隐云端露营（天台石梁）9.3% 消耗 + 激活成本 <b class="good">52.30</b> + ROI <b class="good">0.0243</b>；阿凯缇娅（大理洱源双廊）2.5% + 激活 47.60 + ROI 0.0265；明月禾间汤泉（清远）激活 47.15 + ROI <b class="good">0.0265</b>——<b>"野奢/温泉/海景"主题最契合五一</b></li>
+          <li>💎 <b>超奢小池效率王</b>：超奢价位段（1500+）激活成本仅 50.91、下单成本 118.27、ROI 0.0242，<b>客单价 4+ 撑起 ROI</b>，可加码顶奢山海景品类</li>
+          <li>🎯 <b>高 ROI 隐藏黑马</b>：山乡后院·野有院（泰安道朗）ROI <b class="good">0.0295</b>、归山牧云（阿坝金川）、CAHWAM（海南）——<b>消耗 1-3% 的腰部新秀，可提价测试</b></li>
+        </ul>
+      </div>
+      <div>
+        <h3>🟡 需要优化的信号</h3>
+        <ul class="ul-insights">
+          <li>⚠️ <b>整体激活成本 53.13 元</b>（vs Y26M4 的 48.87 元，+9%）——节点期 CPM 上扬，建议<b>素材里强化"五一不加价/限定房型"等钩子</b>降低 CPM</li>
+          <li>⚠️ <b>中高端 500-900 价位段</b>是第二大池但 ROI 仅 0.0209（低于大盘），<b>逐个商品复盘，剔除 ROI &lt; 0.018 的长尾</b>，把预算挪到超奢/民宿轻奢</li>
+          <li>⚠️ <b>商品集中度仍高</b>：原舍·濮院一家占 29.2%，前 3 家占消耗 47.5%，<b>需储备 3-5 个新腰部商品分散风险</b></li>
+          <li>⚠️ <b>下单成本 146.30 元</b>仅小幅低于 Y26M4，转化漏斗后段未明显改善——<b>素材里更突出价格/会员价/优惠券</b></li>
+        </ul>
+      </div>
+      <div>
+        <h3>🔴 建议屏蔽 / 限量</h3>
+        <ul class="ul-insights">
+          <li>下单成本 &gt; <b>220 元</b>（大盘 × 1.5）的商品：按现行规则 <code>orders&gt;10 &amp; cost&gt;48</code> 已触发，建议立即 block</li>
+          <li>柏乐朗·PARALLOGE 大研心林：消耗占比 1.0%、激活成本 56+、下单成本 200+、ROI 仅 0.015——<b>典型高耗低效，建议关停</b></li>
+          <li>VIRAAG / 大理北蕃海景 等高端海景店延续 Y26M4 的"激活强/下单差"问题，<b>暂停等下个节点再测</b></li>
+          <li>无明确商品名的纯节点/通用活动创意：消耗占比 1.3%，ROI 一般，<b>不优先扩量</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub" style="margin-top:24px;text-align:right">数据来源：携程 iOS 拉新 五一节点期（2026-04-24 ~ 05-07，14 天）原始素材报表 · 报告生成时间 2026-05-14</div>
+</div>
+
+<script>
+const __DATA = {
+  "overall": {
+    "消耗占比": "100%（基准）",
+    "CTR": 5.35,
+    "激活成本": 53.13,
+    "下单成本": 146.3,
+    "下单UV成本": 303.58,
+    "点击激活率": 0.339,
+    "价值分均值": 4.12,
+    "ROI": 0.0223
+  },
+  "month": "2026 五一节点期（04-24 ~ 05-07，14 天）",
+  "benchmark": {
+    "激活成本": 53.13,
+    "ROI": 0.0223
+  },
+  "type_summary": [
+    {
+      "活动类型": "节点活动",
+      "商品数": 3,
+      "消耗占比%": 0.15,
+      "激活占比%": 0.16,
+      "下单占比%": 0.1,
+      "下单UV占比%": 0.15,
+      "价值分数量占比%": 0.18,
+      "激活成本": 49.67,
+      "下单成本": 209.73,
+      "下单UV成本": 314.59
+    },
+    {
+      "活动类型": "通用活动",
+      "商品数": 6,
+      "消耗占比%": 1.11,
+      "激活占比%": 1.06,
+      "下单占比%": 0.97,
+      "下单UV占比%": 0.98,
+      "价值分数量占比%": 1.19,
+      "激活成本": 55.45,
+      "下单成本": 167.69,
+      "下单UV成本": 343.66
+    },
+    {
+      "活动类型": "酒店",
+      "商品数": 178,
+      "消耗占比%": 97.08,
+      "激活占比%": 97.33,
+      "下单占比%": 97.29,
+      "下单UV占比%": 97.33,
+      "价值分数量占比%": 97.08,
+      "激活成本": 53.0,
+      "下单成本": 145.99,
+      "下单UV成本": 302.81
+    }
+  ],
+  "city_topN": [
+    {
+      "城市": "嘉兴（桐乡濮院）",
+      "商品数": 1,
+      "消耗占比%": 29.17,
+      "激活占比%": 29.45,
+      "下单占比%": 27.19,
+      "下单UV占比%": 27.35,
+      "价值分数量占比%": 26.61,
+      "激活成本": 52.62,
+      "下单成本": 156.93,
+      "下单UV成本": 323.78,
+      "价值分均值": 4.284374827491029,
+      "ROI": 0.02119379312273306
+    },
+    {
+      "城市": "重庆（南岸龙门浩）",
+      "商品数": 2,
+      "消耗占比%": 9.49,
+      "激活占比%": 8.96,
+      "下单占比%": 7.89,
+      "下单UV占比%": 7.91,
+      "价值分数量占比%": 8.75,
+      "激活成本": 56.28,
+      "下单成本": 176.02,
+      "下单UV成本": 364.43,
+      "价值分均值": 3.8000000000000003,
+      "ROI": 0.01900510283822431
+    },
+    {
+      "城市": "台州（天台石梁）",
+      "商品数": 1,
+      "消耗占比%": 9.34,
+      "激活占比%": 9.49,
+      "下单占比%": 9.85,
+      "下单UV占比%": 9.99,
+      "价值分数量占比%": 9.64,
+      "激活成本": 52.3,
+      "下单成本": 138.7,
+      "下单UV成本": 283.94,
+      "价值分均值": 4.332414318354913,
+      "ROI": 0.024254204095158334
+    },
+    {
+      "城市": "甘孜（燕子沟）",
+      "商品数": 1,
+      "消耗占比%": 3.92,
+      "激活占比%": 4.2,
+      "下单占比%": 5.06,
+      "下单UV占比%": 4.88,
+      "价值分数量占比%": 5.15,
+      "激活成本": 49.58,
+      "下单成本": 113.19,
+      "下单UV成本": 243.47,
+      "价值分均值": 3.76,
+      "ROI": 0.026797055634166955
+    },
+    {
+      "城市": "温州（瓯海三垟湿地）",
+      "商品数": 1,
+      "消耗占比%": 2.76,
+      "激活占比%": 2.64,
+      "下单占比%": 3.03,
+      "下单UV占比%": 2.62,
+      "价值分数量占比%": 2.6,
+      "激活成本": 55.57,
+      "下单成本": 133.47,
+      "下单UV成本": 319.83,
+      "价值分均值": 3.9390960451977404,
+      "ROI": 0.02009177342996819
+    },
+    {
+      "城市": "黔东南（西江千户苗寨）",
+      "商品数": 3,
+      "消耗占比%": 2.65,
+      "激活占比%": 2.67,
+      "下单占比%": 2.24,
+      "下单UV占比%": 2.3,
+      "价值分数量占比%": 2.25,
+      "激活成本": 52.8,
+      "下单成本": 172.81,
+      "下单UV成本": 350.18,
+      "价值分均值": 3.5874267100977195,
+      "ROI": 0.016553184850560815
+    },
+    {
+      "城市": "泰安（道朗）",
+      "商品数": 1,
+      "消耗占比%": 2.52,
+      "激活占比%": 2.84,
+      "下单占比%": 3.15,
+      "下单UV占比%": 3.2,
+      "价值分数量占比%": 3.22,
+      "激活成本": 47.15,
+      "下单成本": 116.79,
+      "下单UV成本": 238.42,
+      "价值分均值": 3.8099999999999996,
+      "ROI": 0.026472688619429797
+    },
+    {
+      "城市": "大理",
+      "商品数": 9,
+      "消耗占比%": 2.31,
+      "激活占比%": 2.31,
+      "下单占比%": 2.46,
+      "下单UV占比%": 2.53,
+      "价值分数量占比%": 2.38,
+      "激活成本": 53.09,
+      "下单成本": 137.39,
+      "下单UV成本": 277.41,
+      "价值分均值": 3.670586419753086,
+      "ROI": 0.020512329612975888
+    },
+    {
+      "城市": "湖州（莫干山）",
+      "商品数": 6,
+      "消耗占比%": 2.21,
+      "激活占比%": 2.23,
+      "下单占比%": 2.21,
+      "下单UV占比%": 2.01,
+      "价值分数量占比%": 2.65,
+      "激活成本": 52.8,
+      "下单成本": 146.16,
+      "下单UV成本": 334.59,
+      "价值分均值": 4.545346260387812,
+      "ROI": 0.029543272710512044
+    },
+    {
+      "城市": "湖州（安吉）",
+      "商品数": 11,
+      "消耗占比%": 2.13,
+      "激活占比%": 2.15,
+      "下单占比%": 2.08,
+      "下单UV占比%": 2.44,
+      "价值分数量占比%": 1.87,
+      "激活成本": 52.61,
+      "下单成本": 149.71,
+      "下单UV成本": 264.59,
+      "价值分均值": 3.565866141732283,
+      "ROI": 0.016946269923415948
+    },
+    {
+      "城市": "大理（洱源双廊）",
+      "商品数": 1,
+      "消耗占比%": 1.76,
+      "激活占比%": 1.95,
+      "下单占比%": 2.09,
+      "下单UV占比%": 2.02,
+      "价值分数量占比%": 1.88,
+      "激活成本": 47.82,
+      "下单成本": 122.94,
+      "下单UV成本": 264.27,
+      "价值分均值": 4.15796875,
+      "ROI": 0.02411842690503828
+    },
+    {
+      "城市": "大理（洱海）",
+      "商品数": 2,
+      "消耗占比%": 1.61,
+      "激活占比%": 1.8,
+      "下单占比%": 2.25,
+      "下单UV占比%": 2.21,
+      "价值分数量占比%": 2.3,
+      "激活成本": 47.58,
+      "下单成本": 104.76,
+      "下单UV成本": 221.53,
+      "价值分均值": 3.686996805111821,
+      "ROI": 0.028466242233037252
+    },
+    {
+      "城市": "合肥（肥西）",
+      "商品数": 2,
+      "消耗占比%": 1.6,
+      "激活占比%": 1.49,
+      "下单占比%": 1.63,
+      "下单UV占比%": 1.66,
+      "价值分数量占比%": 1.62,
+      "激活成本": 56.97,
+      "下单成本": 143.24,
+      "下单UV成本": 292.75,
+      "价值分均值": 3.8887727272727273,
+      "ROI": 0.021330992283961778
+    },
+    {
+      "城市": "常州（溧阳）",
+      "商品数": 1,
+      "消耗占比%": 1.32,
+      "激活占比%": 1.32,
+      "下单占比%": 1.47,
+      "下单UV占比%": 1.31,
+      "价值分数量占比%": 1.42,
+      "激活成本": 53.47,
+      "下单成本": 131.45,
+      "下单UV成本": 307.94,
+      "价值分均值": 4.05,
+      "ROI": 0.023624831541149662
+    },
+    {
+      "城市": "杭州",
+      "商品数": 4,
+      "消耗占比%": 1.32,
+      "激活占比%": 1.36,
+      "下单占比%": 1.42,
+      "下单UV占比%": 1.58,
+      "价值分数量占比%": 1.46,
+      "激活成本": 51.86,
+      "下单成本": 136.8,
+      "下单UV成本": 253.75,
+      "价值分均值": 3.810502512562814,
+      "ROI": 0.022811559533450373
+    },
+    {
+      "城市": "北海",
+      "商品数": 5,
+      "消耗占比%": 1.21,
+      "激活占比%": 1.09,
+      "下单占比%": 1.05,
+      "下单UV占比%": 1.17,
+      "价值分数量占比%": 1.23,
+      "激活成本": 58.88,
+      "下单成本": 168.46,
+      "下单UV成本": 312.6,
+      "价值分均值": 4.0922754491017965,
+      "ROI": 0.022538086467287437
+    },
+    {
+      "城市": "桂林（阳朔）",
+      "商品数": 5,
+      "消耗占比%": 1.1,
+      "激活占比%": 1.13,
+      "下单占比%": 1.34,
+      "下单UV占比%": 1.33,
+      "价值分数量占比%": 1.48,
+      "激活成本": 51.74,
+      "下单成本": 119.67,
+      "下单UV成本": 250.22,
+      "价值分均值": 3.8810447761194027,
+      "ROI": 0.028341710733547805
+    },
+    {
+      "城市": "丽江",
+      "商品数": 2,
+      "消耗占比%": 1.06,
+      "激活占比%": 1.03,
+      "下单占比%": 0.82,
+      "下单UV占比%": 1.04,
+      "价值分数量占比%": 0.76,
+      "激活成本": 54.84,
+      "下单成本": 189.42,
+      "下单UV成本": 310.56,
+      "价值分均值": 4.161538461538462,
+      "ROI": 0.016204621537095218
+    },
+    {
+      "城市": "丽水（松阳）",
+      "商品数": 2,
+      "消耗占比%": 1.01,
+      "激活占比%": 1.08,
+      "下单占比%": 1.19,
+      "下单UV占比%": 1.16,
+      "价值分数量占比%": 1.04,
+      "激活成本": 49.7,
+      "下单成本": 124.74,
+      "下单UV成本": 265.06,
+      "价值分均值": 4.088510638297873,
+      "ROI": 0.02265506089962379
+    },
+    {
+      "城市": "绍兴（新昌）",
+      "商品数": 3,
+      "消耗占比%": 0.94,
+      "激活占比%": 0.87,
+      "下单占比%": 1.0,
+      "下单UV占比%": 1.03,
+      "价值分数量占比%": 0.8,
+      "激活成本": 57.51,
+      "下单成本": 137.76,
+      "下单UV成本": 278.76,
+      "价值分均值": 3.992660550458716,
+      "ROI": 0.01836682155231717
+    }
+  ],
+  "price_band": [
+    {
+      "价位区间": "超奢（1500+）",
+      "商品数": 6,
+      "消耗占比%": 0.63,
+      "激活占比%": 0.65,
+      "下单占比%": 0.77,
+      "下单UV占比%": 0.79,
+      "价值分数量占比%": 0.72,
+      "激活成本": 50.91,
+      "下单成本": 118.27,
+      "下单UV成本": 242.01,
+      "价值分均值": 3.876632653061225,
+      "ROI": 0.024151248057112162
+    },
+    {
+      "价位区间": "高端（800-1500）",
+      "商品数": 33,
+      "消耗占比%": 6.38,
+      "激活占比%": 6.43,
+      "下单占比%": 6.52,
+      "下单UV占比%": 6.89,
+      "价值分数量占比%": 6.63,
+      "激活成本": 52.71,
+      "下单成本": 143.19,
+      "下单UV成本": 281.1,
+      "价值分均值": 4.186511627906977,
+      "ROI": 0.023594563118430303
+    },
+    {
+      "价位区间": "中高端（500-900）",
+      "商品数": 43,
+      "消耗占比%": 22.06,
+      "激活占比%": 21.7,
+      "下单占比%": 21.15,
+      "下单UV占比%": 21.02,
+      "价值分数量占比%": 21.99,
+      "激活成本": 54.01,
+      "下单成本": 152.62,
+      "下单UV成本": 318.58,
+      "价值分均值": 3.8754342017368075,
+      "ROI": 0.020943581253209193
+    },
+    {
+      "价位区间": "中端（300-600）",
+      "商品数": 58,
+      "消耗占比%": 47.28,
+      "激活占比%": 47.62,
+      "下单占比%": 46.08,
+      "下单UV占比%": 45.66,
+      "价值分数量占比%": 45.04,
+      "激活成本": 52.74,
+      "下单成本": 150.09,
+      "下单UV成本": 314.33,
+      "价值分均值": 4.250407697325506,
+      "ROI": 0.021953583284525596
+    },
+    {
+      "价位区间": "民宿轻奢（300-700）",
+      "商品数": 36,
+      "消耗占比%": 20.65,
+      "激活占比%": 20.84,
+      "下单占比%": 22.62,
+      "下单UV占比%": 22.86,
+      "价值分数量占比%": 22.52,
+      "激活成本": 52.66,
+      "下单成本": 133.6,
+      "下单UV成本": 274.26,
+      "价值分均值": 4.111245923026745,
+      "ROI": 0.024304426854059775
+    },
+    {
+      "价位区间": "经济（<300）",
+      "商品数": 2,
+      "消耗占比%": 0.09,
+      "激活占比%": 0.08,
+      "下单占比%": 0.15,
+      "下单UV占比%": 0.11,
+      "价值分数量占比%": 0.19,
+      "激活成本": 57.9,
+      "下单成本": 85.69,
+      "下单UV成本": 238.04,
+      "价值分均值": 3.386923076923077,
+      "ROI": 0.04110477844216344
+    }
+  ],
+  "top_cost": [
+    {
+      "核心名": "原舍·濮院酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 29.17,
+      "曝光占比%": 22.08,
+      "点击占比%": 27.02,
+      "激活占比%": 29.45,
+      "下单占比%": 27.19,
+      "下单UV占比%": 27.35,
+      "价值分数量占比%": 26.61,
+      "变体数": 18,
+      "价值分均值": 4.284374827491029,
+      "城市": "嘉兴（桐乡濮院）",
+      "价位区间": "中端（300-600）",
+      "ctr": 6.55,
+      "点击激活率": 0.3691634108375811,
+      "激活成本": 52.61857317336016,
+      "下单成本": 156.93120205699594,
+      "下单UV成本": 323.7833421750663,
+      "ROI": 0.02119379312273306,
+      "是否优质": false
+    },
+    {
+      "核心名": "重庆既下山·SUNYATA度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 9.45,
+      "曝光占比%": 10.25,
+      "点击占比%": 10.1,
+      "激活占比%": 8.91,
+      "下单占比%": 7.89,
+      "下单UV占比%": 7.91,
+      "价值分数量占比%": 8.73,
+      "变体数": 9,
+      "价值分均值": 3.8028511354079058,
+      "城市": "重庆（南岸龙门浩）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.28,
+      "点击激活率": 0.2985654811770389,
+      "激活成本": 56.38595866001425,
+      "下单成本": 175.27954209748893,
+      "下单UV成本": 362.88761467889907,
+      "ROI": 0.019052031256254518,
+      "是否优质": false
+    },
+    {
+      "核心名": "小隐·云端露营度假",
+      "活动类型": "酒店",
+      "消耗占比%": 9.34,
+      "曝光占比%": 8.88,
+      "点击占比%": 8.56,
+      "激活占比%": 9.49,
+      "下单占比%": 9.85,
+      "下单UV占比%": 9.99,
+      "价值分数量占比%": 9.64,
+      "变体数": 8,
+      "价值分均值": 4.332414318354913,
+      "城市": "台州（天台石梁）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 5.16,
+      "点击激活率": 0.3752555612556165,
+      "激活成本": 52.30486396074933,
+      "下单成本": 138.6960437610881,
+      "下单UV成本": 283.94069007263926,
+      "ROI": 0.024254204095158334,
+      "是否优质": true
+    },
+    {
+      "核心名": "海螺沟爱德峰·夏民宿(燕子沟店)",
+      "活动类型": "酒店",
+      "消耗占比%": 3.92,
+      "曝光占比%": 5.55,
+      "点击占比%": 4.9,
+      "激活占比%": 4.2,
+      "下单占比%": 5.06,
+      "下单UV占比%": 4.88,
+      "价值分数量占比%": 5.15,
+      "变体数": 2,
+      "价值分均值": 3.76,
+      "城市": "甘孜（燕子沟）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 4.72,
+      "点击激活率": 0.29001735134052625,
+      "激活成本": 49.57664314516129,
+      "下单成本": 113.18764096662831,
+      "下单UV成本": 243.46549504950494,
+      "ROI": 0.026797055634166955,
+      "是否优质": true
+    },
+    {
+      "核心名": "嘉野酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 2.76,
+      "曝光占比%": 2.58,
+      "点击占比%": 2.6,
+      "激活占比%": 2.64,
+      "下单占比%": 3.03,
+      "下单UV占比%": 2.62,
+      "价值分数量占比%": 2.6,
+      "变体数": 7,
+      "价值分均值": 3.9390960451977404,
+      "城市": "温州（瓯海三垟湿地）",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.39,
+      "点击激活率": 0.3440629175102957,
+      "激活成本": 55.56727782225781,
+      "下单成本": 133.46832692307692,
+      "下单UV成本": 319.83193548387095,
+      "ROI": 0.02009177342996819,
+      "是否优质": false
+    },
+    {
+      "核心名": "西江三春里·孟度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 2.54,
+      "曝光占比%": 2.66,
+      "点击占比%": 2.45,
+      "激活占比%": 2.58,
+      "下单占比%": 2.16,
+      "下单UV占比%": 2.21,
+      "价值分数量占比%": 2.2,
+      "变体数": 5,
+      "价值分均值": 3.5295986622073574,
+      "城市": "黔东南（西江千户苗寨）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 4.92,
+      "点击激活率": 0.35733009978882374,
+      "激活成本": 52.26797540983606,
+      "下单成本": 171.8785175202156,
+      "下单UV成本": 348.45316939890705,
+      "ROI": 0.01655011461269972,
+      "是否优质": false
+    },
+    {
+      "核心名": "山乡后院·野有院",
+      "活动类型": "酒店",
+      "消耗占比%": 2.52,
+      "曝光占比%": 3.23,
+      "点击占比%": 3.56,
+      "激活占比%": 2.84,
+      "下单占比%": 3.15,
+      "下单UV占比%": 3.2,
+      "价值分数量占比%": 3.22,
+      "变体数": 2,
+      "价值分均值": 3.8099999999999996,
+      "城市": "泰安（道朗）",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.91,
+      "点击激活率": 0.26977349092936964,
+      "激活成本": 47.150537313432835,
+      "下单成本": 116.78691312384474,
+      "下单UV成本": 238.42158490566038,
+      "ROI": 0.026472688619429797,
+      "是否优质": true
+    },
+    {
+      "核心名": "阿凯缇娅·安隐水时光海景度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 1.76,
+      "曝光占比%": 2.41,
+      "点击占比%": 2.4,
+      "激活占比%": 1.95,
+      "下单占比%": 2.09,
+      "下单UV占比%": 2.02,
+      "价值分数量占比%": 1.88,
+      "变体数": 7,
+      "价值分均值": 4.15796875,
+      "城市": "大理（洱源双廊）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.33,
+      "点击激活率": 0.275674626286158,
+      "激活成本": 47.815698808234025,
+      "下单成本": 122.9356267409471,
+      "下单UV成本": 264.2747904191617,
+      "ROI": 0.02411842690503828,
+      "是否优质": true
+    },
+    {
+      "核心名": "莫村旅馆",
+      "活动类型": "酒店",
+      "消耗占比%": 1.63,
+      "曝光占比%": 1.49,
+      "点击占比%": 1.55,
+      "激活占比%": 1.6,
+      "下单占比%": 1.58,
+      "下单UV占比%": 1.38,
+      "价值分数量占比%": 1.86,
+      "变体数": 7,
+      "价值分均值": 4.741976284584981,
+      "城市": "湖州（莫干山）",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.58,
+      "点击激活率": 0.3490328976185536,
+      "激活成本": 54.09616908850727,
+      "下单成本": 150.5544117647059,
+      "下单UV成本": 359.21754385964914,
+      "ROI": 0.029296619357863582,
+      "是否优质": true
+    },
+    {
+      "核心名": "乐致·云深度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 1.36,
+      "曝光占比%": 1.42,
+      "点击占比%": 1.55,
+      "激活占比%": 1.52,
+      "下单占比%": 1.79,
+      "下单UV占比%": 1.75,
+      "价值分数量占比%": 1.87,
+      "变体数": 2,
+      "价值分均值": 3.75,
+      "城市": "大理（洱海）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.86,
+      "点击激活率": 0.33288178535597546,
+      "激活成本": 47.26868055555555,
+      "下单成本": 110.49821428571428,
+      "下单UV成本": 234.71344827586205,
+      "ROI": 0.02809735715891278,
+      "是否优质": true
+    },
+    {
+      "核心名": "溧阳艾岚荻海岛沙滩民宿酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 1.32,
+      "曝光占比%": 1.06,
+      "点击占比%": 1.19,
+      "激活占比%": 1.32,
+      "下单占比%": 1.47,
+      "下单UV占比%": 1.31,
+      "价值分数量占比%": 1.42,
+      "变体数": 3,
+      "价值分均值": 4.05,
+      "城市": "常州（溧阳）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 6.02,
+      "点击激活率": 0.37559479239631893,
+      "激活成本": 53.468456591639864,
+      "下单成本": 131.45209486166007,
+      "下单UV成本": 307.93870370370365,
+      "ROI": 0.023624831541149662,
+      "是否优质": true
+    },
+    {
+      "核心名": "大乐之野·梓庐民宿(肥西店)",
+      "活动类型": "酒店",
+      "消耗占比%": 1.2,
+      "曝光占比%": 1.38,
+      "点击占比%": 0.98,
+      "激活占比%": 1.09,
+      "下单占比%": 1.07,
+      "下单UV占比%": 1.14,
+      "价值分数量占比%": 1.11,
+      "变体数": 3,
+      "价值分均值": 3.4423178807947017,
+      "城市": "合肥（肥西）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 3.82,
+      "点击激活率": 0.3742859018976952,
+      "激活成本": 58.50914230019493,
+      "下单成本": 164.01743169398907,
+      "下单UV成本": 319.3105319148936,
+      "ROI": 0.01731756487298598,
+      "是否优质": false
+    },
+    {
+      "核心名": "大理泊度海景人文客栈",
+      "活动类型": "酒店",
+      "消耗占比%": 1.16,
+      "曝光占比%": 0.86,
+      "点击占比%": 0.88,
+      "激活占比%": 1.17,
+      "下单占比%": 1.35,
+      "下单UV占比%": 1.2,
+      "价值分数量占比%": 1.31,
+      "变体数": 1,
+      "价值分均值": 3.5200000000000005,
+      "城市": "大理",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.5,
+      "点击激活率": 0.4470106165021419,
+      "激活成本": 52.55978260869565,
+      "下单成本": 125.59740259740259,
+      "下单UV成本": 293.06060606060606,
+      "ROI": 0.021595836349222765,
+      "是否优质": false
+    },
+    {
+      "核心名": "柏乐朗·PARALLOGE大研心林雪山悬崖泳池酒店(丽江古城南门木府店)",
+      "活动类型": "酒店",
+      "消耗占比%": 1.04,
+      "曝光占比%": 0.85,
+      "点击占比%": 1.08,
+      "激活占比%": 0.99,
+      "下单占比%": 0.76,
+      "下单UV占比%": 0.98,
+      "价值分数量占比%": 0.69,
+      "变体数": 1,
+      "价值分均值": 4.2,
+      "城市": "丽江",
+      "价位区间": "高端（800-1500）",
+      "ctr": 6.83,
+      "点击激活率": 0.3118303112331894,
+      "激活成本": 55.32448936170213,
+      "下单成本": 198.49244274809158,
+      "下单UV成本": 321.01864197530864,
+      "ROI": 0.015183149626709115,
+      "是否优质": false
+    },
+    {
+      "核心名": "山泊隐世酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.9,
+      "曝光占比%": 0.93,
+      "点击占比%": 1.15,
+      "激活占比%": 0.96,
+      "下单占比%": 1.0,
+      "下单UV占比%": 0.99,
+      "价值分数量占比%": 0.85,
+      "变体数": 3,
+      "价值分均值": 4.03,
+      "城市": "丽水（松阳）",
+      "价位区间": "高端（800-1500）",
+      "ctr": 6.63,
+      "点击激活率": 0.28250692297184865,
+      "激活成本": 49.894285714285715,
+      "下单成本": 131.98779069767443,
+      "下单UV成本": 276.85243902439026,
+      "ROI": 0.020592109030521673,
+      "是否优质": false
+    },
+    {
+      "核心名": "拾贰澜·VIRAAG _ 傣历1386非遗艺术·River View典藏酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.78,
+      "曝光占比%": 0.91,
+      "点击占比%": 0.62,
+      "激活占比%": 0.69,
+      "下单占比%": 0.59,
+      "下单UV占比%": 0.65,
+      "价值分数量占比%": 0.6,
+      "变体数": 1,
+      "价值分均值": 4.55,
+      "城市": "西双版纳（景洪）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 3.6,
+      "点击激活率": 0.3774683986718705,
+      "激活成本": 60.42737654320988,
+      "下单成本": 191.9457843137255,
+      "下单UV成本": 362.5642592592593,
+      "ROI": 0.019056647429548886,
+      "是否优质": false
+    },
+    {
+      "核心名": "口碑榜-北海",
+      "活动类型": "酒店",
+      "消耗占比%": 0.77,
+      "曝光占比%": 0.72,
+      "点击占比%": 0.65,
+      "激活占比%": 0.7,
+      "下单占比%": 0.61,
+      "下单UV占比%": 0.62,
+      "价值分数量占比%": 0.67,
+      "变体数": 4,
+      "价值分均值": 4.431758241758242,
+      "城市": "北海",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.83,
+      "点击激活率": 0.36852589641434264,
+      "激活成本": 58.01243243243243,
+      "下单成本": 185.75134615384616,
+      "下单UV成本": 378.7870588235294,
+      "ROI": 0.020876233426199417,
+      "是否优质": false
+    },
+    {
+      "核心名": "安吉悠然九希∙满碗花酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.77,
+      "曝光占比%": 0.88,
+      "点击占比%": 0.96,
+      "激活占比%": 0.85,
+      "下单占比%": 0.84,
+      "下单UV占比%": 0.96,
+      "价值分数量占比%": 0.67,
+      "变体数": 2,
+      "价值分均值": 2.9,
+      "城市": "湖州（安吉）",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.85,
+      "点击激活率": 0.2990520051436945,
+      "激活成本": 48.09735,
+      "下单成本": 132.6823448275862,
+      "下单UV成本": 243.53088607594935,
+      "ROI": 0.013716971932965122,
+      "是否优质": false
+    },
+    {
+      "核心名": "重庆既下山",
+      "活动类型": "酒店",
+      "消耗占比%": 0.73,
+      "曝光占比%": 1.15,
+      "点击占比%": 1.34,
+      "激活占比%": 0.76,
+      "下单占比%": 0.44,
+      "下单UV占比%": 0.54,
+      "价值分数量占比%": 0.5,
+      "变体数": 2,
+      "价值分均值": 4.84,
+      "城市": "重庆/大理/沙溪（既下山品牌，需看具体店）",
+      "价位区间": "中端（300-600）",
+      "ctr": 6.23,
+      "点击激活率": 0.19218347115379483,
+      "激活成本": 50.93666666666667,
+      "下单成本": 244.496,
+      "下单UV成本": 407.49333333333334,
+      "ROI": 0.017948214558384048,
+      "是否优质": false
+    },
+    {
+      "核心名": "新昌山中来信·在云端民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.71,
+      "曝光占比%": 0.78,
+      "点击占比%": 0.86,
+      "激活占比%": 0.66,
+      "下单占比%": 0.82,
+      "下单UV占比%": 0.83,
+      "价值分数量占比%": 0.72,
+      "变体数": 1,
+      "价值分均值": 3.89,
+      "城市": "绍兴（新昌）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 5.93,
+      "点击激活率": 0.26005317381189763,
+      "激活成本": 56.75750798722044,
+      "下单成本": 125.99361702127659,
+      "下单UV成本": 257.46521739130435,
+      "ROI": 0.021458927897957236,
+      "是否优质": false
+    },
+    {
+      "核心名": "杭州觅萩野民宿(西湖店)",
+      "活动类型": "酒店",
+      "消耗占比%": 0.69,
+      "曝光占比%": 0.59,
+      "点击占比%": 0.72,
+      "激活占比%": 0.74,
+      "下单占比%": 0.78,
+      "下单UV占比%": 0.88,
+      "价值分数量占比%": 0.84,
+      "变体数": 1,
+      "价值分均值": 3.37,
+      "城市": "杭州",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 6.59,
+      "点击激活率": 0.3452574096790788,
+      "激活成本": 49.957707736389686,
+      "下单成本": 130.1137313432836,
+      "下单UV成本": 238.83890410958907,
+      "ROI": 0.02222797047818097,
+      "是否优质": false
+    },
+    {
+      "核心名": "冰酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.63,
+      "曝光占比%": 0.65,
+      "点击占比%": 0.49,
+      "激活占比%": 0.6,
+      "下单占比%": 0.64,
+      "下单UV占比%": 0.53,
+      "价值分数量占比%": 0.64,
+      "变体数": 1,
+      "价值分均值": 4.98,
+      "城市": "海外",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.0,
+      "点击激活率": 0.42047801711419297,
+      "激活成本": 55.516,
+      "下单成本": 143.83690909090907,
+      "下单UV成本": 359.5922727272727,
+      "ROI": 0.027383286373582207,
+      "是否优质": true
+    },
+    {
+      "核心名": "九寨绿发希尔顿度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.62,
+      "曝光占比%": 0.67,
+      "点击占比%": 0.69,
+      "激活占比%": 0.59,
+      "下单占比%": 0.52,
+      "下单UV占比%": 0.6,
+      "价值分数量占比%": 0.51,
+      "变体数": 1,
+      "价值分均值": 4.25,
+      "城市": "阿坝（九寨沟）",
+      "价位区间": "高端（800-1500）",
+      "ctr": 5.47,
+      "点击激活率": 0.2925955621270968,
+      "激活成本": 55.142989323843416,
+      "下单成本": 174.10314606741574,
+      "下单UV成本": 309.9036,
+      "ROI": 0.018925239977851175,
+      "是否优质": false
+    },
+    {
+      "核心名": "天目湖遇·碧波园酒店-TF",
+      "活动类型": "酒店",
+      "消耗占比%": 0.56,
+      "曝光占比%": 0.66,
+      "点击占比%": 0.53,
+      "激活占比%": 0.64,
+      "下单占比%": 0.79,
+      "下单UV占比%": 0.79,
+      "价值分数量占比%": 0.57,
+      "变体数": 1,
+      "价值分均值": 4.55,
+      "城市": "常州（天目湖）",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.25,
+      "点击激活率": 0.40998678780119047,
+      "激活成本": 46.6534219269103,
+      "下单成本": 104.01985185185185,
+      "下单UV成本": 216.04123076923076,
+      "ROI": 0.024948941370165807,
+      "是否优质": true
+    },
+    {
+      "核心名": "澳门上葡京",
+      "活动类型": "酒店",
+      "消耗占比%": 0.56,
+      "曝光占比%": 0.56,
+      "点击占比%": 0.63,
+      "激活占比%": 0.58,
+      "下单占比%": 0.58,
+      "下单UV占比%": 0.46,
+      "价值分数量占比%": 0.59,
+      "变体数": 1,
+      "价值分均值": 4.63,
+      "城市": "澳门",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.98,
+      "点击激活率": 0.30916468702758615,
+      "激活成本": 51.446176470588235,
+      "下单成本": 141.3470707070707,
+      "下单UV成本": 368.2463157894737,
+      "ROI": 0.026469697056318138,
+      "是否优质": true
+    },
+    {
+      "核心名": "乌镇乌村稻舍乡村酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.52,
+      "曝光占比%": 0.39,
+      "点击占比%": 0.46,
+      "激活占比%": 0.47,
+      "下单占比%": 0.52,
+      "下单UV占比%": 0.59,
+      "价值分数量占比%": 0.54,
+      "变体数": 1,
+      "价值分均值": 5.08,
+      "城市": "嘉兴（乌镇）",
+      "价位区间": "中端（300-600）",
+      "ctr": 6.22,
+      "点击激活率": 0.34747221787447174,
+      "激活成本": 59.30783783783784,
+      "下单成本": 146.29266666666666,
+      "下单UV成本": 268.7008163265306,
+      "ROI": 0.028551594444621665,
+      "是否优质": true
+    },
+    {
+      "核心名": "非住不可度假酒店(阳朔旅游度假区店）",
+      "活动类型": "酒店",
+      "消耗占比%": 0.52,
+      "曝光占比%": 0.53,
+      "点击占比%": 0.49,
+      "激活占比%": 0.51,
+      "下单占比%": 0.65,
+      "下单UV占比%": 0.59,
+      "价值分数量占比%": 0.79,
+      "变体数": 5,
+      "价值分均值": 3.7223148148148146,
+      "城市": "桂林（阳朔）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 4.88,
+      "点击激活率": 0.351729212656365,
+      "激活成本": 54.13133891213389,
+      "下单成本": 115.5124107142857,
+      "下单UV成本": 264.02836734693875,
+      "ROI": 0.031073500914790386,
+      "是否优质": true
+    },
+    {
+      "核心名": "杭州夕上·虎跑1934酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.5,
+      "曝光占比%": 0.41,
+      "点击占比%": 0.45,
+      "激活占比%": 0.5,
+      "下单占比%": 0.52,
+      "下单UV占比%": 0.59,
+      "价值分数量占比%": 0.52,
+      "变体数": 1,
+      "价值分均值": 4.18,
+      "城市": "杭州",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.84,
+      "点击激活率": 0.3771534503148273,
+      "激活成本": 53.13360169491526,
+      "下单成本": 139.32811111111113,
+      "下单UV成本": 255.9087755102041,
+      "ROI": 0.023667553728090283,
+      "是否优质": true
+    },
+    {
+      "核心名": "苏州畅园有熊酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.49,
+      "曝光占比%": 0.46,
+      "点击占比%": 0.42,
+      "激活占比%": 0.47,
+      "下单占比%": 0.45,
+      "下单UV占比%": 0.42,
+      "价值分数量占比%": 0.48,
+      "变体数": 3,
+      "价值分均值": 4.14,
+      "城市": "苏州",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.84,
+      "点击激活率": 0.3803258467389628,
+      "激活成本": 55.50454954954955,
+      "下单成本": 160.0261038961039,
+      "下单UV成本": 352.0574285714286,
+      "ROI": 0.021838969453847216,
+      "是否优质": false
+    },
+    {
+      "核心名": "南京隐南门东酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.45,
+      "曝光占比%": 0.39,
+      "点击占比%": 0.39,
+      "激活占比%": 0.4,
+      "下单占比%": 0.57,
+      "下单UV占比%": 0.48,
+      "价值分数量占比%": 0.54,
+      "变体数": 1,
+      "价值分均值": 4.14,
+      "城市": "南京",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.33,
+      "点击激活率": 0.34513944002510105,
+      "激活成本": 60.25486631016043,
+      "下单成本": 116.16144329896908,
+      "下单UV成本": 281.6915,
+      "ROI": 0.026821895584353803,
+      "是否优质": true
+    }
+  ],
+  "top_quality_hotels": [
+    {
+      "核心名": "宁万湾阿尔雅酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.13,
+      "曝光占比%": 0.13,
+      "点击占比%": 0.13,
+      "激活占比%": 0.1,
+      "下单占比%": 0.56,
+      "下单UV占比%": 0.16,
+      "价值分数量占比%": 0.29,
+      "变体数": 2,
+      "价值分均值": 7.596500000000001,
+      "城市": "海南（琼海/万宁）",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.03,
+      "点击激活率": 0.2751189316214822,
+      "激活成本": 66.75,
+      "下单成本": 33.375,
+      "下单UV成本": 246.46153846153845,
+      "ROI": 0.09483770287141075,
+      "是否优质": true
+    },
+    {
+      "核心名": "未装-排转化-携程",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.01,
+      "点击占比%": 0.02,
+      "激活占比%": 0.05,
+      "下单占比%": 0.1,
+      "下单UV占比%": 0.06,
+      "价值分数量占比%": 0.1,
+      "变体数": 6,
+      "价值分均值": 4.642857142857143,
+      "城市": "",
+      "价位区间": "中端（300-600）",
+      "ctr": 9.8,
+      "点击激活率": 0.7568876778686043,
+      "激活成本": 30.9444,
+      "下单成本": 45.506470588235295,
+      "下单UV成本": 154.722,
+      "ROI": 0.08402166466307312,
+      "是否优质": true
+    },
+    {
+      "核心名": "大连金石滩绿发希尔顿度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.03,
+      "激活占比%": 0.05,
+      "下单占比%": 0.16,
+      "下单UV占比%": 0.11,
+      "价值分数量占比%": 0.12,
+      "变体数": 1,
+      "价值分均值": 3.35,
+      "城市": "大连",
+      "价位区间": "高端（800-1500）",
+      "ctr": 5.52,
+      "点击激活率": 0.6991051454138703,
+      "激活成本": 31.9004,
+      "下单成本": 29.537407407407407,
+      "下单UV成本": 88.61222222222221,
+      "ROI": 0.07140976288698575,
+      "是否优质": true
+    },
+    {
+      "核心名": "南山竹海安雲·悦南山温泉度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.06,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.04,
+      "激活占比%": 0.06,
+      "下单占比%": 0.12,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.1,
+      "变体数": 1,
+      "价值分均值": 7.21,
+      "城市": "常州（南山竹海）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.23,
+      "点击激活率": 0.544959128065395,
+      "激活成本": 51.97,
+      "下单成本": 74.24285714285713,
+      "下单UV成本": 389.775,
+      "ROI": 0.06474247963568726,
+      "是否优质": true
+    },
+    {
+      "核心名": "西安曲江希尔顿嘉悦里酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.04,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.02,
+      "激活占比%": 0.04,
+      "下单占比%": 0.03,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.07,
+      "变体数": 1,
+      "价值分均值": 6.22,
+      "城市": "西安",
+      "价位区间": "高端（800-1500）",
+      "ctr": 4.48,
+      "点击激活率": 0.6331340133661625,
+      "激活成本": 48.86,
+      "下单成本": 146.58,
+      "下单UV成本": 219.87,
+      "ROI": 0.06365124846500204,
+      "是否优质": true
+    },
+    {
+      "核心名": "香港丽晶酒店-开屏",
+      "活动类型": "酒店",
+      "消耗占比%": 0.06,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.04,
+      "激活占比%": 0.08,
+      "下单占比%": 0.11,
+      "下单UV占比%": 0.1,
+      "价值分数量占比%": 0.12,
+      "变体数": 1,
+      "价值分均值": 5.13,
+      "城市": "香港",
+      "价位区间": "中端（300-600）",
+      "ctr": 11.49,
+      "点击激活率": 0.6555227794165847,
+      "激活成本": 34.642250000000004,
+      "下单成本": 72.93105263157895,
+      "下单UV成本": 173.21125,
+      "ROI": 0.059234027812858574,
+      "是否优质": true
+    },
+    {
+      "核心名": "站内-横版大图-激活-桂林和舍湖畔度假民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.11,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.01,
+      "激活占比%": 0.12,
+      "下单占比%": 0.25,
+      "下单UV占比%": 0.22,
+      "价值分数量占比%": 0.24,
+      "变体数": 1,
+      "价值分均值": 4.67,
+      "城市": "桂林",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 3.92,
+      "点击激活率": 3.2721010332950633,
+      "激活成本": 48.52385964912281,
+      "下单成本": 64.32232558139535,
+      "下单UV成本": 153.6588888888889,
+      "ROI": 0.05571865531877968,
+      "是否优质": true
+    },
+    {
+      "核心名": "丽江嵌雪楼酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.06,
+      "点击占比%": 0.03,
+      "激活占比%": 0.04,
+      "下单占比%": 0.06,
+      "下单UV占比%": 0.06,
+      "价值分数量占比%": 0.07,
+      "变体数": 1,
+      "价值分均值": 3.8,
+      "城市": "丽江",
+      "价位区间": "中端（300-600）",
+      "ctr": 2.72,
+      "点击激活率": 0.37627268702965916,
+      "激活成本": 41.52470588235294,
+      "下单成本": 70.592,
+      "下单UV成本": 141.184,
+      "ROI": 0.053830462375339984,
+      "是否优质": true
+    },
+    {
+      "核心名": "邛崃竹上花楸民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.13,
+      "曝光占比%": 0.17,
+      "点击占比%": 0.2,
+      "激活占比%": 0.11,
+      "下单占比%": 0.15,
+      "下单UV占比%": 0.08,
+      "价值分数量占比%": 0.17,
+      "变体数": 3,
+      "价值分均值": 7.346521739130435,
+      "城市": "成都（邛崃）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 6.28,
+      "点击激活率": 0.1843684476899718,
+      "激活成本": 63.82549019607843,
+      "下单成本": 130.204,
+      "下单UV成本": 465.0142857142857,
+      "ROI": 0.05190931154188812,
+      "是否优质": true
+    },
+    {
+      "核心名": "云屯·沐云温泉度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.04,
+      "曝光占比%": 0.03,
+      "点击占比%": 0.01,
+      "激活占比%": 0.05,
+      "下单占比%": 0.07,
+      "下单UV占比%": 0.08,
+      "价值分数量占比%": 0.07,
+      "变体数": 1,
+      "价值分均值": 5.67,
+      "城市": "",
+      "价位区间": "中高端（500-900）",
+      "ctr": 1.99,
+      "点击激活率": 1.2761020881670533,
+      "激活成本": 45.014545454545456,
+      "下单成本": 82.52666666666667,
+      "下单UV成本": 141.4742857142857,
+      "ROI": 0.05152879877211406,
+      "是否优质": true
+    },
+    {
+      "核心名": "丽呈别院·沙洲野奢营",
+      "活动类型": "酒店",
+      "消耗占比%": 0.21,
+      "曝光占比%": 0.18,
+      "点击占比%": 0.16,
+      "激活占比%": 0.19,
+      "下单占比%": 0.33,
+      "下单UV占比%": 0.29,
+      "价值分数量占比%": 0.41,
+      "变体数": 1,
+      "价值分均值": 4.82,
+      "城市": "",
+      "价位区间": "高端（800-1500）",
+      "ctr": 4.86,
+      "点击激活率": 0.40019350015392063,
+      "激活成本": 58.14406593406593,
+      "下单成本": 94.48410714285714,
+      "下单UV成本": 220.46291666666664,
+      "ROI": 0.05101387043550409,
+      "是否优质": true
+    },
+    {
+      "核心名": "莫干山裸心谷度假村",
+      "活动类型": "酒店",
+      "消耗占比%": 0.1,
+      "曝光占比%": 0.09,
+      "点击占比%": 0.12,
+      "激活占比%": 0.13,
+      "下单占比%": 0.13,
+      "下单UV占比%": 0.12,
+      "价值分数量占比%": 0.2,
+      "变体数": 1,
+      "价值分均值": 4.41,
+      "城市": "湖州（莫干山）",
+      "价位区间": "高端（800-1500）",
+      "ctr": 6.98,
+      "点击激活率": 0.3546717832432118,
+      "激活成本": 39.74983606557377,
+      "下单成本": 105.42347826086956,
+      "下单UV成本": 242.474,
+      "ROI": 0.04910629593275981,
+      "是否优质": true
+    },
+    {
+      "核心名": "西双版纳稷泽万达文华度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.11,
+      "曝光占比%": 0.1,
+      "点击占比%": 0.08,
+      "激活占比%": 0.12,
+      "下单占比%": 0.13,
+      "下单UV占比%": 0.08,
+      "价值分数量占比%": 0.14,
+      "变体数": 2,
+      "价值分均值": 6.945263157894737,
+      "城市": "西双版纳",
+      "价位区间": "中高端（500-900）",
+      "ctr": 4.52,
+      "点击激活率": 0.47663630947314667,
+      "激活成本": 48.93321428571428,
+      "下单成本": 119.14173913043477,
+      "下单UV成本": 391.4657142857142,
+      "ROI": 0.04815601439279485,
+      "是否优质": true
+    },
+    {
+      "核心名": "温泉赛里木湖水云杉野奢酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.02,
+      "激活占比%": 0.04,
+      "下单占比%": 0.05,
+      "下单UV占比%": 0.06,
+      "价值分数量占比%": 0.04,
+      "变体数": 1,
+      "价值分均值": 5.17,
+      "城市": "博州",
+      "价位区间": "高端（800-1500）",
+      "ctr": 5.17,
+      "点击激活率": 0.929368029739777,
+      "激活成本": 33.867000000000004,
+      "下单成本": 75.26,
+      "下单UV成本": 135.46800000000002,
+      "ROI": 0.04579679333864824,
+      "是否优质": true
+    },
+    {
+      "核心名": "东驿敦煌酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.04,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.04,
+      "激活占比%": 0.05,
+      "下单占比%": 0.05,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.08,
+      "变体数": 1,
+      "价值分均值": 4.09,
+      "城市": "敦煌",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.52,
+      "点击激活率": 0.3559294612522246,
+      "激活成本": 44.95681818181818,
+      "下单成本": 109.89444444444445,
+      "下单UV成本": 247.2625,
+      "ROI": 0.04548809463626712,
+      "是否优质": true
+    },
+    {
+      "核心名": "桐庐戴家山8号民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.05,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.03,
+      "激活占比%": 0.05,
+      "下单占比%": 0.06,
+      "下单UV占比%": 0.07,
+      "价值分数量占比%": 0.1,
+      "变体数": 1,
+      "价值分均值": 4.07,
+      "城市": "杭州（桐庐）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 6.64,
+      "点击激活率": 0.5357558816678314,
+      "激活成本": 55.44217391304348,
+      "下单成本": 127.51700000000001,
+      "下单UV成本": 212.52833333333334,
+      "ROI": 0.04468423818000737,
+      "是否优质": true
+    },
+    {
+      "核心名": "普陀山花筑奢·竹香居",
+      "活动类型": "酒店",
+      "消耗占比%": 0.06,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.04,
+      "激活占比%": 0.05,
+      "下单占比%": 0.12,
+      "下单UV占比%": 0.07,
+      "价值分数量占比%": 0.13,
+      "变体数": 1,
+      "价值分均值": 3.67,
+      "城市": "舟山",
+      "价位区间": "经济（<300）",
+      "ctr": 6.16,
+      "点击激活率": 0.3961703532518983,
+      "激活成本": 61.965833333333336,
+      "下单成本": 74.35900000000001,
+      "下单UV成本": 247.86333333333334,
+      "ROI": 0.0444196398552966,
+      "是否优质": true
+    },
+    {
+      "核心名": "娇丽being度假村",
+      "活动类型": "酒店",
+      "消耗占比%": 0.26,
+      "曝光占比%": 0.19,
+      "点击占比%": 0.15,
+      "激活占比%": 0.25,
+      "下单占比%": 0.45,
+      "下单UV占比%": 0.39,
+      "价值分数量占比%": 0.48,
+      "变体数": 1,
+      "价值分均值": 4.18,
+      "城市": "",
+      "价位区间": "高端（800-1500）",
+      "ctr": 4.31,
+      "点击激活率": 0.5572204532684023,
+      "激活成本": 54.06319327731093,
+      "下单成本": 83.5522077922078,
+      "下单UV成本": 201.0475,
+      "ROI": 0.04223193523918477,
+      "是否优质": true
+    },
+    {
+      "核心名": "图-活动-机票-澳新-429下线",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.01,
+      "点击占比%": 0.0,
+      "激活占比%": 0.04,
+      "下单占比%": 0.06,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.07,
+      "变体数": 1,
+      "价值分均值": 3.1,
+      "城市": "",
+      "价位区间": "中端（300-600）",
+      "ctr": 0.39,
+      "点击激活率": 13.970588235294118,
+      "激活成本": 40.12,
+      "下单成本": 76.228,
+      "下单UV成本": 190.57,
+      "ROI": 0.04066747127039933,
+      "是否优质": true
+    },
+    {
+      "核心名": "香格里拉度假村-长滩岛",
+      "活动类型": "酒店",
+      "消耗占比%": 0.21,
+      "曝光占比%": 0.2,
+      "点击占比%": 0.17,
+      "激活占比%": 0.26,
+      "下单占比%": 0.41,
+      "下单UV占比%": 0.33,
+      "价值分数量占比%": 0.3,
+      "变体数": 1,
+      "价值分均值": 5.32,
+      "城市": "海外（长滩岛）",
+      "价位区间": "高端（800-1500）",
+      "ctr": 4.65,
+      "点击激活率": 0.511614473738499,
+      "激活成本": 43.373709677419356,
+      "下单成本": 76.83342857142857,
+      "下单UV成本": 199.1977777777778,
+      "ROI": 0.04055526426369475,
+      "是否优质": true
+    },
+    {
+      "核心名": "青城山·山凹凹里民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.05,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.04,
+      "激活占比%": 0.04,
+      "下单占比%": 0.04,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.04,
+      "变体数": 1,
+      "价值分均值": 9.4,
+      "城市": "成都（青城山）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 4.75,
+      "点击激活率": 0.3857457751653196,
+      "激活成本": 56.11761904761905,
+      "下单成本": 168.35285714285715,
+      "下单UV成本": 294.6175,
+      "ROI": 0.03988222016682648,
+      "是否优质": true
+    },
+    {
+      "核心名": "松阳桃野民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.11,
+      "曝光占比%": 0.18,
+      "点击占比%": 0.12,
+      "激活占比%": 0.12,
+      "下单占比%": 0.19,
+      "下单UV占比%": 0.17,
+      "价值分数量占比%": 0.18,
+      "变体数": 2,
+      "价值分均值": 4.36,
+      "城市": "丽水（松阳）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 3.7,
+      "点击激活率": 0.3280009207043388,
+      "激活成本": 48.14157894736842,
+      "下单成本": 85.7521875,
+      "下单UV成本": 196.00500000000002,
+      "ROI": 0.03972201875316592,
+      "是否优质": true
+    },
+    {
+      "核心名": "福州柱里野奢酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.4,
+      "曝光占比%": 0.33,
+      "点击占比%": 0.35,
+      "激活占比%": 0.44,
+      "下单占比%": 0.51,
+      "下单UV占比%": 0.56,
+      "价值分数量占比%": 0.62,
+      "变体数": 2,
+      "价值分均值": 4.63,
+      "城市": "福州",
+      "价位区间": "高端（800-1500）",
+      "ctr": 5.72,
+      "点击激活率": 0.42475479131612426,
+      "激活成本": 48.88164251207729,
+      "下单成本": 116.30459770114942,
+      "下单UV成本": 219.9673913043478,
+      "ROI": 0.03843652715323417,
+      "是否优质": true
+    },
+    {
+      "核心名": "黎平龙形冲TEATEL茶主题民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.06,
+      "曝光占比%": 0.05,
+      "点击占比%": 0.05,
+      "激活占比%": 0.07,
+      "下单占比%": 0.08,
+      "下单UV占比%": 0.1,
+      "价值分数量占比%": 0.09,
+      "变体数": 1,
+      "价值分均值": 4.92,
+      "城市": "黔东南（黎平）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 5.74,
+      "点击激活率": 0.46195652173913043,
+      "激活成本": 46.14029411764706,
+      "下单成本": 112.05499999999999,
+      "下单UV成本": 196.09625,
+      "ROI": 0.037634579957546356,
+      "是否优质": true
+    },
+    {
+      "核心名": "四季云栖度假酒店(阳朔遇龙河千古情店)",
+      "活动类型": "酒店",
+      "消耗占比%": 0.23,
+      "曝光占比%": 0.17,
+      "点击占比%": 0.17,
+      "激活占比%": 0.25,
+      "下单占比%": 0.43,
+      "下单UV占比%": 0.4,
+      "价值分数量占比%": 0.42,
+      "变体数": 2,
+      "价值分均值": 3.7721052631578944,
+      "城市": "桂林（阳朔）",
+      "价位区间": "超奢（1500+）",
+      "ctr": 5.5,
+      "点击激活率": 0.5030602833906263,
+      "激活成本": 48.41383333333333,
+      "下单成本": 79.58438356164383,
+      "下单UV成本": 176.050303030303,
+      "ROI": 0.03700905044357157,
+      "是否优质": true
+    },
+    {
+      "核心名": "三亚亚龙湾天域度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.07,
+      "曝光占比%": 0.06,
+      "点击占比%": 0.0,
+      "激活占比%": 0.05,
+      "下单占比%": 0.05,
+      "下单UV占比%": 0.07,
+      "价值分数量占比%": 0.1,
+      "变体数": 1,
+      "价值分均值": 4.43,
+      "城市": "三亚（亚龙湾）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 0.35,
+      "点击激活率": 4.708097928436912,
+      "激活成本": 67.134,
+      "下单成本": 209.79375,
+      "下单UV成本": 279.72499999999997,
+      "ROI": 0.03695295975213751,
+      "是否优质": true
+    },
+    {
+      "核心名": "张家界天子山眷界·良舍",
+      "活动类型": "酒店",
+      "消耗占比%": 0.09,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.03,
+      "激活占比%": 0.11,
+      "下单占比%": 0.08,
+      "下单UV占比%": 0.12,
+      "价值分数量占比%": 0.08,
+      "变体数": 2,
+      "价值分均值": 7.64,
+      "城市": "张家界",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.04,
+      "点击激活率": 1.2405740695694478,
+      "激活成本": 44.931372549019606,
+      "下单成本": 176.26923076923077,
+      "下单UV成本": 229.15,
+      "ROI": 0.036674667248527165,
+      "是否优质": true
+    },
+    {
+      "核心名": "莫干山未迟·林栖谷隐度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.07,
+      "曝光占比%": 0.14,
+      "点击占比%": 0.08,
+      "激活占比%": 0.08,
+      "下单占比%": 0.13,
+      "下单UV占比%": 0.11,
+      "价值分数量占比%": 0.15,
+      "变体数": 3,
+      "价值分均值": 3.152,
+      "城市": "湖州（莫干山）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 3.15,
+      "点击激活率": 0.31548431105047753,
+      "激活成本": 47.557567567567574,
+      "下单成本": 79.98318181818182,
+      "下单UV成本": 195.51444444444445,
+      "ROI": 0.03582571336019504,
+      "是否优质": true
+    },
+    {
+      "核心名": "宁波宁海安岚",
+      "活动类型": "酒店",
+      "消耗占比%": 0.14,
+      "曝光占比%": 0.07,
+      "点击占比%": 0.06,
+      "激活占比%": 0.14,
+      "下单占比%": 0.12,
+      "下单UV占比%": 0.16,
+      "价值分数量占比%": 0.2,
+      "变体数": 2,
+      "价值分均值": 4.7407407407407405,
+      "城市": "宁波（宁海）",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.07,
+      "点击激活率": 0.8473488252664014,
+      "激活成本": 54.17515151515151,
+      "下单成本": 170.2647619047619,
+      "下单UV成本": 275.0430769230769,
+      "ROI": 0.03579858819317813,
+      "是否优质": true
+    },
+    {
+      "核心名": "泸沽湖漫尘度假民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.07,
+      "曝光占比%": 0.1,
+      "点击占比%": 0.07,
+      "激活占比%": 0.06,
+      "下单占比%": 0.06,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.1,
+      "变体数": 2,
+      "价值分均值": 4.92,
+      "城市": "丽江/凉山（泸沽湖）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 3.84,
+      "点击激活率": 0.3001500750375188,
+      "激活成本": 60.51233333333333,
+      "下单成本": 181.53699999999998,
+      "下单UV成本": 453.8425,
+      "ROI": 0.03523248704120923,
+      "是否优质": true
+    }
+  ],
+  "quality_all": [
+    {
+      "核心名": "小隐·云端露营度假",
+      "活动类型": "酒店",
+      "消耗占比%": 9.34,
+      "曝光占比%": 8.88,
+      "点击占比%": 8.56,
+      "激活占比%": 9.49,
+      "下单占比%": 9.85,
+      "下单UV占比%": 9.99,
+      "价值分数量占比%": 9.64,
+      "变体数": 8,
+      "价值分均值": 4.332414318354913,
+      "城市": "台州（天台石梁）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 5.16,
+      "点击激活率": 0.3752555612556165,
+      "激活成本": 52.30486396074933,
+      "下单成本": 138.6960437610881,
+      "下单UV成本": 283.94069007263926,
+      "ROI": 0.024254204095158334,
+      "是否优质": true
+    },
+    {
+      "核心名": "海螺沟爱德峰·夏民宿(燕子沟店)",
+      "活动类型": "酒店",
+      "消耗占比%": 3.92,
+      "曝光占比%": 5.55,
+      "点击占比%": 4.9,
+      "激活占比%": 4.2,
+      "下单占比%": 5.06,
+      "下单UV占比%": 4.88,
+      "价值分数量占比%": 5.15,
+      "变体数": 2,
+      "价值分均值": 3.76,
+      "城市": "甘孜（燕子沟）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 4.72,
+      "点击激活率": 0.29001735134052625,
+      "激活成本": 49.57664314516129,
+      "下单成本": 113.18764096662831,
+      "下单UV成本": 243.46549504950494,
+      "ROI": 0.026797055634166955,
+      "是否优质": true
+    },
+    {
+      "核心名": "山乡后院·野有院",
+      "活动类型": "酒店",
+      "消耗占比%": 2.52,
+      "曝光占比%": 3.23,
+      "点击占比%": 3.56,
+      "激活占比%": 2.84,
+      "下单占比%": 3.15,
+      "下单UV占比%": 3.2,
+      "价值分数量占比%": 3.22,
+      "变体数": 2,
+      "价值分均值": 3.8099999999999996,
+      "城市": "泰安（道朗）",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.91,
+      "点击激活率": 0.26977349092936964,
+      "激活成本": 47.150537313432835,
+      "下单成本": 116.78691312384474,
+      "下单UV成本": 238.42158490566038,
+      "ROI": 0.026472688619429797,
+      "是否优质": true
+    },
+    {
+      "核心名": "阿凯缇娅·安隐水时光海景度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 1.76,
+      "曝光占比%": 2.41,
+      "点击占比%": 2.4,
+      "激活占比%": 1.95,
+      "下单占比%": 2.09,
+      "下单UV占比%": 2.02,
+      "价值分数量占比%": 1.88,
+      "变体数": 7,
+      "价值分均值": 4.15796875,
+      "城市": "大理（洱源双廊）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.33,
+      "点击激活率": 0.275674626286158,
+      "激活成本": 47.815698808234025,
+      "下单成本": 122.9356267409471,
+      "下单UV成本": 264.2747904191617,
+      "ROI": 0.02411842690503828,
+      "是否优质": true
+    },
+    {
+      "核心名": "莫村旅馆",
+      "活动类型": "酒店",
+      "消耗占比%": 1.63,
+      "曝光占比%": 1.49,
+      "点击占比%": 1.55,
+      "激活占比%": 1.6,
+      "下单占比%": 1.58,
+      "下单UV占比%": 1.38,
+      "价值分数量占比%": 1.86,
+      "变体数": 7,
+      "价值分均值": 4.741976284584981,
+      "城市": "湖州（莫干山）",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.58,
+      "点击激活率": 0.3490328976185536,
+      "激活成本": 54.09616908850727,
+      "下单成本": 150.5544117647059,
+      "下单UV成本": 359.21754385964914,
+      "ROI": 0.029296619357863582,
+      "是否优质": true
+    },
+    {
+      "核心名": "乐致·云深度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 1.36,
+      "曝光占比%": 1.42,
+      "点击占比%": 1.55,
+      "激活占比%": 1.52,
+      "下单占比%": 1.79,
+      "下单UV占比%": 1.75,
+      "价值分数量占比%": 1.87,
+      "变体数": 2,
+      "价值分均值": 3.75,
+      "城市": "大理（洱海）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.86,
+      "点击激活率": 0.33288178535597546,
+      "激活成本": 47.26868055555555,
+      "下单成本": 110.49821428571428,
+      "下单UV成本": 234.71344827586205,
+      "ROI": 0.02809735715891278,
+      "是否优质": true
+    },
+    {
+      "核心名": "溧阳艾岚荻海岛沙滩民宿酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 1.32,
+      "曝光占比%": 1.06,
+      "点击占比%": 1.19,
+      "激活占比%": 1.32,
+      "下单占比%": 1.47,
+      "下单UV占比%": 1.31,
+      "价值分数量占比%": 1.42,
+      "变体数": 3,
+      "价值分均值": 4.05,
+      "城市": "常州（溧阳）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 6.02,
+      "点击激活率": 0.37559479239631893,
+      "激活成本": 53.468456591639864,
+      "下单成本": 131.45209486166007,
+      "下单UV成本": 307.93870370370365,
+      "ROI": 0.023624831541149662,
+      "是否优质": true
+    },
+    {
+      "核心名": "天目湖遇·碧波园酒店-TF",
+      "活动类型": "酒店",
+      "消耗占比%": 0.56,
+      "曝光占比%": 0.66,
+      "点击占比%": 0.53,
+      "激活占比%": 0.64,
+      "下单占比%": 0.79,
+      "下单UV占比%": 0.79,
+      "价值分数量占比%": 0.57,
+      "变体数": 1,
+      "价值分均值": 4.55,
+      "城市": "常州（天目湖）",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.25,
+      "点击激活率": 0.40998678780119047,
+      "激活成本": 46.6534219269103,
+      "下单成本": 104.01985185185185,
+      "下单UV成本": 216.04123076923076,
+      "ROI": 0.024948941370165807,
+      "是否优质": true
+    },
+    {
+      "核心名": "冰酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.63,
+      "曝光占比%": 0.65,
+      "点击占比%": 0.49,
+      "激活占比%": 0.6,
+      "下单占比%": 0.64,
+      "下单UV占比%": 0.53,
+      "价值分数量占比%": 0.64,
+      "变体数": 1,
+      "价值分均值": 4.98,
+      "城市": "海外",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.0,
+      "点击激活率": 0.42047801711419297,
+      "激活成本": 55.516,
+      "下单成本": 143.83690909090907,
+      "下单UV成本": 359.5922727272727,
+      "ROI": 0.027383286373582207,
+      "是否优质": true
+    },
+    {
+      "核心名": "澳门上葡京",
+      "活动类型": "酒店",
+      "消耗占比%": 0.56,
+      "曝光占比%": 0.56,
+      "点击占比%": 0.63,
+      "激活占比%": 0.58,
+      "下单占比%": 0.58,
+      "下单UV占比%": 0.46,
+      "价值分数量占比%": 0.59,
+      "变体数": 1,
+      "价值分均值": 4.63,
+      "城市": "澳门",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.98,
+      "点击激活率": 0.30916468702758615,
+      "激活成本": 51.446176470588235,
+      "下单成本": 141.3470707070707,
+      "下单UV成本": 368.2463157894737,
+      "ROI": 0.026469697056318138,
+      "是否优质": true
+    },
+    {
+      "核心名": "非住不可度假酒店(阳朔旅游度假区店）",
+      "活动类型": "酒店",
+      "消耗占比%": 0.52,
+      "曝光占比%": 0.53,
+      "点击占比%": 0.49,
+      "激活占比%": 0.51,
+      "下单占比%": 0.65,
+      "下单UV占比%": 0.59,
+      "价值分数量占比%": 0.79,
+      "变体数": 5,
+      "价值分均值": 3.7223148148148146,
+      "城市": "桂林（阳朔）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 4.88,
+      "点击激活率": 0.351729212656365,
+      "激活成本": 54.13133891213389,
+      "下单成本": 115.5124107142857,
+      "下单UV成本": 264.02836734693875,
+      "ROI": 0.031073500914790386,
+      "是否优质": true
+    },
+    {
+      "核心名": "杭州夕上·虎跑1934酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.5,
+      "曝光占比%": 0.41,
+      "点击占比%": 0.45,
+      "激活占比%": 0.5,
+      "下单占比%": 0.52,
+      "下单UV占比%": 0.59,
+      "价值分数量占比%": 0.52,
+      "变体数": 1,
+      "价值分均值": 4.18,
+      "城市": "杭州",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.84,
+      "点击激活率": 0.3771534503148273,
+      "激活成本": 53.13360169491526,
+      "下单成本": 139.32811111111113,
+      "下单UV成本": 255.9087755102041,
+      "ROI": 0.023667553728090283,
+      "是否优质": true
+    },
+    {
+      "核心名": "乌镇乌村稻舍乡村酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.52,
+      "曝光占比%": 0.39,
+      "点击占比%": 0.46,
+      "激活占比%": 0.47,
+      "下单占比%": 0.52,
+      "下单UV占比%": 0.59,
+      "价值分数量占比%": 0.54,
+      "变体数": 1,
+      "价值分均值": 5.08,
+      "城市": "嘉兴（乌镇）",
+      "价位区间": "中端（300-600）",
+      "ctr": 6.22,
+      "点击激活率": 0.34747221787447174,
+      "激活成本": 59.30783783783784,
+      "下单成本": 146.29266666666666,
+      "下单UV成本": 268.7008163265306,
+      "ROI": 0.028551594444621665,
+      "是否优质": true
+    },
+    {
+      "核心名": "纤云・Astrum泳池丨甜品・360°悬崖海景音乐温泉酒店（大理洱海店）",
+      "活动类型": "酒店",
+      "消耗占比%": 0.43,
+      "曝光占比%": 0.21,
+      "点击占比%": 0.14,
+      "激活占比%": 0.44,
+      "下单占比%": 0.57,
+      "下单UV占比%": 0.57,
+      "价值分数量占比%": 0.56,
+      "变体数": 1,
+      "价值分均值": 3.93,
+      "城市": "大理",
+      "价位区间": "高端（800-1500）",
+      "ctr": 3.58,
+      "点击激活率": 1.0599636583888552,
+      "激活成本": 50.838857142857144,
+      "下单成本": 108.9404081632653,
+      "下单UV成本": 227.15234042553192,
+      "ROI": 0.027976351047567665,
+      "是否优质": true
+    },
+    {
+      "核心名": "福州柱里野奢酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.4,
+      "曝光占比%": 0.33,
+      "点击占比%": 0.35,
+      "激活占比%": 0.44,
+      "下单占比%": 0.51,
+      "下单UV占比%": 0.56,
+      "价值分数量占比%": 0.62,
+      "变体数": 2,
+      "价值分均值": 4.63,
+      "城市": "福州",
+      "价位区间": "高端（800-1500）",
+      "ctr": 5.72,
+      "点击激活率": 0.42475479131612426,
+      "激活成本": 48.88164251207729,
+      "下单成本": 116.30459770114942,
+      "下单UV成本": 219.9673913043478,
+      "ROI": 0.03843652715323417,
+      "是否优质": true
+    },
+    {
+      "核心名": "苏州书香府邸平江府",
+      "活动类型": "酒店",
+      "消耗占比%": 0.37,
+      "曝光占比%": 0.43,
+      "点击占比%": 0.55,
+      "激活占比%": 0.43,
+      "下单占比%": 0.56,
+      "下单UV占比%": 0.53,
+      "价值分数量占比%": 0.61,
+      "变体数": 2,
+      "价值分均值": 3.926506024096386,
+      "城市": "苏州（平江路）",
+      "价位区间": "中端（300-600）",
+      "ctr": 6.83,
+      "点击激活率": 0.26310332313753954,
+      "激活成本": 45.80261083743842,
+      "下单成本": 96.8534375,
+      "下单UV成本": 211.3165909090909,
+      "ROI": 0.03505081238512228,
+      "是否优质": true
+    },
+    {
+      "核心名": "合肥肥西紫蓬宿集聚星粮驿1953汤泉民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.4,
+      "曝光占比%": 0.87,
+      "点击占比%": 0.67,
+      "激活占比%": 0.4,
+      "下单占比%": 0.57,
+      "下单UV占比%": 0.52,
+      "价值分数量占比%": 0.51,
+      "变体数": 5,
+      "价值分均值": 4.865797101449275,
+      "城市": "合肥（肥西）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 4.13,
+      "点击激活率": 0.20483232704537413,
+      "激活成本": 52.8386387434555,
+      "下单成本": 104.04309278350516,
+      "下单UV成本": 234.70186046511628,
+      "ROI": 0.03326734164471898,
+      "是否优质": true
+    },
+    {
+      "核心名": "南京隐南门东酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.45,
+      "曝光占比%": 0.39,
+      "点击占比%": 0.39,
+      "激活占比%": 0.4,
+      "下单占比%": 0.57,
+      "下单UV占比%": 0.48,
+      "价值分数量占比%": 0.54,
+      "变体数": 1,
+      "价值分均值": 4.14,
+      "城市": "南京",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.33,
+      "点击激活率": 0.34513944002510105,
+      "激活成本": 60.25486631016043,
+      "下单成本": 116.16144329896908,
+      "下单UV成本": 281.6915,
+      "ROI": 0.026821895584353803,
+      "是否优质": true
+    },
+    {
+      "核心名": "奢野既来民宿（石塘店）",
+      "活动类型": "酒店",
+      "消耗占比%": 0.38,
+      "曝光占比%": 0.45,
+      "点击占比%": 0.42,
+      "激活占比%": 0.39,
+      "下单占比%": 0.41,
+      "下单UV占比%": 0.37,
+      "价值分数量占比%": 0.5,
+      "变体数": 4,
+      "价值分均值": 4.82,
+      "城市": "台州（温岭石塘）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 4.94,
+      "点击激活率": 0.3204355166592013,
+      "激活成本": 51.25424731182796,
+      "下单成本": 136.18985714285716,
+      "下单UV成本": 307.5254838709678,
+      "ROI": 0.03438057585576437,
+      "是否优质": true
+    },
+    {
+      "核心名": "特卖频道赏花主题",
+      "活动类型": "通用活动",
+      "消耗占比%": 0.38,
+      "曝光占比%": 0.45,
+      "点击占比%": 0.3,
+      "激活占比%": 0.38,
+      "下单占比%": 0.27,
+      "下单UV占比%": 0.34,
+      "价值分数量占比%": 0.36,
+      "变体数": 1,
+      "价值分均值": 4.84,
+      "城市": "",
+      "价位区间": "",
+      "ctr": 3.6,
+      "点击激活率": 0.4247286455875413,
+      "激活成本": 53.311777777777785,
+      "下单成本": 204.1727659574468,
+      "下单UV成本": 342.71857142857147,
+      "ROI": 0.02471415530443554,
+      "是否优质": true
+    },
+    {
+      "核心名": "阿那亚三亚澜山酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.32,
+      "曝光占比%": 0.25,
+      "点击占比%": 0.2,
+      "激活占比%": 0.31,
+      "下单占比%": 0.34,
+      "下单UV占比%": 0.29,
+      "价值分数量占比%": 0.37,
+      "变体数": 2,
+      "价值分均值": 5.023921568627451,
+      "城市": "秦皇岛（阿那亚）",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.36,
+      "点击激活率": 0.5253256664182018,
+      "激活成本": 54.953783783783784,
+      "下单成本": 140.22689655172414,
+      "下单UV成本": 338.88166666666666,
+      "ROI": 0.031503130394582184,
+      "是否优质": true
+    },
+    {
+      "核心名": "弥勒东风韵雅高美憬阁精选酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.26,
+      "曝光占比%": 0.3,
+      "点击占比%": 0.35,
+      "激活占比%": 0.31,
+      "下单占比%": 0.22,
+      "下单UV占比%": 0.25,
+      "价值分数量占比%": 0.29,
+      "变体数": 2,
+      "价值分均值": 3.89525,
+      "城市": "红河（弥勒）",
+      "价位区间": "高端（800-1500）",
+      "ctr": 6.14,
+      "点击激活率": 0.30484011447057363,
+      "激活成本": 43.97047619047619,
+      "下单成本": 170.0963157894737,
+      "下单UV成本": 307.79333333333335,
+      "ROI": 0.024105537729397896,
+      "是否优质": true
+    },
+    {
+      "核心名": "荔波三屿南庭·La Mere Ancienne·设计师私汤度假美墅（古镇店）",
+      "活动类型": "通用活动",
+      "消耗占比%": 0.32,
+      "曝光占比%": 0.22,
+      "点击占比%": 0.24,
+      "激活占比%": 0.3,
+      "下单占比%": 0.41,
+      "下单UV占比%": 0.33,
+      "价值分数量占比%": 0.5,
+      "变体数": 1,
+      "价值分均值": 4.62,
+      "城市": "",
+      "价位区间": "",
+      "ctr": 5.77,
+      "点击激活率": 0.424187725631769,
+      "激活成本": 57.75283687943262,
+      "下单成本": 114.69225352112676,
+      "下单UV成本": 301.59814814814814,
+      "ROI": 0.03857966511730719,
+      "是否优质": true
+    },
+    {
+      "核心名": "莫干山蕨宿温泉美宿（仙潭村景区店）",
+      "活动类型": "酒店",
+      "消耗占比%": 0.25,
+      "曝光占比%": 0.29,
+      "点击占比%": 0.29,
+      "激活占比%": 0.3,
+      "下单占比%": 0.29,
+      "下单UV占比%": 0.29,
+      "价值分数量占比%": 0.29,
+      "变体数": 1,
+      "价值分均值": 4.05,
+      "城市": "湖州（莫干山）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.35,
+      "点击激活率": 0.349860055977609,
+      "激活成本": 44.26078571428572,
+      "下单成本": 126.45938775510204,
+      "下单UV成本": 258.1879166666667,
+      "ROI": 0.026143748658519067,
+      "是否优质": true
+    },
+    {
+      "核心名": "云朵·曼路圣托里尼江景度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.26,
+      "曝光占比%": 0.12,
+      "点击占比%": 0.07,
+      "激活占比%": 0.28,
+      "下单占比%": 0.46,
+      "下单UV占比%": 0.46,
+      "价值分数量占比%": 0.43,
+      "变体数": 1,
+      "价值分均值": 3.41,
+      "城市": "大理（洱海）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 3.24,
+      "点击激活率": 1.3226452905811623,
+      "激活成本": 49.294318181818184,
+      "下单成本": 82.36518987341772,
+      "下单UV成本": 171.23289473684213,
+      "ROI": 0.03039565995835158,
+      "是否优质": true
+    },
+    {
+      "核心名": "平潭左岸青岚日出海景庄园",
+      "活动类型": "酒店",
+      "消耗占比%": 0.28,
+      "曝光占比%": 0.19,
+      "点击占比%": 0.2,
+      "激活占比%": 0.27,
+      "下单占比%": 0.37,
+      "下单UV占比%": 0.35,
+      "价值分数量占比%": 0.38,
+      "变体数": 1,
+      "价值分均值": 4.02,
+      "城市": "福州（平潭）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.53,
+      "点击激活率": 0.4709748083242059,
+      "激活成本": 53.87038759689922,
+      "下单成本": 110.30603174603173,
+      "下单UV成本": 239.63034482758619,
+      "ROI": 0.03008081412750673,
+      "是否优质": true
+    },
+    {
+      "核心名": "香格里拉度假村-长滩岛",
+      "活动类型": "酒店",
+      "消耗占比%": 0.21,
+      "曝光占比%": 0.2,
+      "点击占比%": 0.17,
+      "激活占比%": 0.26,
+      "下单占比%": 0.41,
+      "下单UV占比%": 0.33,
+      "价值分数量占比%": 0.3,
+      "变体数": 1,
+      "价值分均值": 5.32,
+      "城市": "海外（长滩岛）",
+      "价位区间": "高端（800-1500）",
+      "ctr": 4.65,
+      "点击激活率": 0.511614473738499,
+      "激活成本": 43.373709677419356,
+      "下单成本": 76.83342857142857,
+      "下单UV成本": 199.1977777777778,
+      "ROI": 0.04055526426369475,
+      "是否优质": true
+    },
+    {
+      "核心名": "北京小汤一瓢私汤度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.24,
+      "曝光占比%": 0.37,
+      "点击占比%": 0.22,
+      "激活占比%": 0.26,
+      "下单占比%": 0.27,
+      "下单UV占比%": 0.29,
+      "价值分数量占比%": 0.21,
+      "变体数": 1,
+      "价值分均值": 4.9,
+      "城市": "北京",
+      "价位区间": "中高端（500-900）",
+      "ctr": 3.21,
+      "点击激活率": 0.3879697319481852,
+      "激活成本": 50.301404958677686,
+      "下单成本": 132.3145652173913,
+      "下单UV成本": 253.6029166666667,
+      "ROI": 0.023346866081653244,
+      "是否优质": true
+    },
+    {
+      "核心名": "四季云栖度假酒店(阳朔遇龙河千古情店)",
+      "活动类型": "酒店",
+      "消耗占比%": 0.23,
+      "曝光占比%": 0.17,
+      "点击占比%": 0.17,
+      "激活占比%": 0.25,
+      "下单占比%": 0.43,
+      "下单UV占比%": 0.4,
+      "价值分数量占比%": 0.42,
+      "变体数": 2,
+      "价值分均值": 3.7721052631578944,
+      "城市": "桂林（阳朔）",
+      "价位区间": "超奢（1500+）",
+      "ctr": 5.5,
+      "点击激活率": 0.5030602833906263,
+      "激活成本": 48.41383333333333,
+      "下单成本": 79.58438356164383,
+      "下单UV成本": 176.050303030303,
+      "ROI": 0.03700905044357157,
+      "是否优质": true
+    },
+    {
+      "核心名": "娇丽being度假村",
+      "活动类型": "酒店",
+      "消耗占比%": 0.26,
+      "曝光占比%": 0.19,
+      "点击占比%": 0.15,
+      "激活占比%": 0.25,
+      "下单占比%": 0.45,
+      "下单UV占比%": 0.39,
+      "价值分数量占比%": 0.48,
+      "变体数": 1,
+      "价值分均值": 4.18,
+      "城市": "",
+      "价位区间": "高端（800-1500）",
+      "ctr": 4.31,
+      "点击激活率": 0.5572204532684023,
+      "激活成本": 54.06319327731093,
+      "下单成本": 83.5522077922078,
+      "下单UV成本": 201.0475,
+      "ROI": 0.04223193523918477,
+      "是否优质": true
+    },
+    {
+      "核心名": "龙胜一禾·高岩酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.28,
+      "曝光占比%": 0.36,
+      "点击占比%": 0.35,
+      "激活占比%": 0.24,
+      "下单占比%": 0.25,
+      "下单UV占比%": 0.28,
+      "价值分数量占比%": 0.27,
+      "变体数": 1,
+      "价值分均值": 4.51,
+      "城市": "桂林（龙胜）",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.17,
+      "点击激活率": 0.22931083903198068,
+      "激活成本": 61.67482142857143,
+      "下单成本": 160.64139534883722,
+      "下单UV成本": 300.3295652173913,
+      "ROI": 0.02415751971023137,
+      "是否优质": true
+    },
+    {
+      "核心名": "安吉杉丘·Send-Chill杉野间私汤度假民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.21,
+      "曝光占比%": 0.12,
+      "点击占比%": 0.14,
+      "激活占比%": 0.21,
+      "下单占比%": 0.21,
+      "下单UV占比%": 0.28,
+      "价值分数量占比%": 0.24,
+      "变体数": 1,
+      "价值分均值": 4.31,
+      "城市": "湖州（安吉）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 6.22,
+      "点击激活率": 0.48690813335320715,
+      "激活成本": 53.742040816326536,
+      "下单成本": 146.29777777777778,
+      "下单UV成本": 228.98782608695655,
+      "ROI": 0.02618707658656621,
+      "是否优质": true
+    },
+    {
+      "核心名": "丽呈别院·沙洲野奢营",
+      "活动类型": "酒店",
+      "消耗占比%": 0.21,
+      "曝光占比%": 0.18,
+      "点击占比%": 0.16,
+      "激活占比%": 0.19,
+      "下单占比%": 0.33,
+      "下单UV占比%": 0.29,
+      "价值分数量占比%": 0.41,
+      "变体数": 1,
+      "价值分均值": 4.82,
+      "城市": "",
+      "价位区间": "高端（800-1500）",
+      "ctr": 4.86,
+      "点击激活率": 0.40019350015392063,
+      "激活成本": 58.14406593406593,
+      "下单成本": 94.48410714285714,
+      "下单UV成本": 220.46291666666664,
+      "ROI": 0.05101387043550409,
+      "是否优质": true
+    },
+    {
+      "核心名": "北海银滩8861滨海度假民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.2,
+      "曝光占比%": 0.19,
+      "点击占比%": 0.17,
+      "激活占比%": 0.18,
+      "下单占比%": 0.24,
+      "下单UV占比%": 0.3,
+      "价值分数量占比%": 0.21,
+      "变体数": 1,
+      "价值分均值": 4.54,
+      "城市": "北海",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 4.9,
+      "点击激活率": 0.352545707960974,
+      "激活成本": 59.319883720930235,
+      "下单成本": 124.42707317073172,
+      "下单UV成本": 204.06040000000002,
+      "ROI": 0.02491811248042246,
+      "是否优质": true
+    },
+    {
+      "核心名": "普陀山百步壹号海景酒店（普济寺百步沙店）",
+      "活动类型": "酒店",
+      "消耗占比%": 0.18,
+      "曝光占比%": 0.15,
+      "点击占比%": 0.16,
+      "激活占比%": 0.16,
+      "下单占比%": 0.14,
+      "下单UV占比%": 0.15,
+      "价值分数量占比%": 0.15,
+      "变体数": 1,
+      "价值分均值": 5.5,
+      "城市": "舟山",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.86,
+      "点击激活率": 0.33795962509012256,
+      "激活成本": 59.36546666666666,
+      "下单成本": 185.51708333333332,
+      "下单UV成本": 371.03416666666664,
+      "ROI": 0.024705721171230863,
+      "是否优质": true
+    },
+    {
+      "核心名": "普洱倚象山营地暨半山酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.11,
+      "曝光占比%": 0.27,
+      "点击占比%": 0.15,
+      "激活占比%": 0.15,
+      "下单占比%": 0.17,
+      "下单UV占比%": 0.18,
+      "价值分数量占比%": 0.12,
+      "变体数": 1,
+      "价值分均值": 5.41,
+      "城市": "宁波（象山）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 2.9,
+      "点击激活率": 0.3373168851195066,
+      "激活成本": 41.12728571428571,
+      "下单成本": 95.96366666666667,
+      "下单UV成本": 191.92733333333334,
+      "ROI": 0.03194611849623642,
+      "是否优质": true
+    },
+    {
+      "核心名": "北海银滩·悦色民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.16,
+      "曝光占比%": 0.17,
+      "点击占比%": 0.12,
+      "激活占比%": 0.14,
+      "下单占比%": 0.15,
+      "下单UV占比%": 0.17,
+      "价值分数量占比%": 0.22,
+      "变体数": 1,
+      "价值分均值": 3.7,
+      "城市": "北海",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 3.97,
+      "点击激活率": 0.38627846641683483,
+      "激活成本": 58.39,
+      "下单成本": 150.46653846153848,
+      "下单UV成本": 279.4378571428571,
+      "ROI": 0.028373290253646988,
+      "是否优质": true
+    },
+    {
+      "核心名": "宁波宁海安岚",
+      "活动类型": "酒店",
+      "消耗占比%": 0.14,
+      "曝光占比%": 0.07,
+      "点击占比%": 0.06,
+      "激活占比%": 0.14,
+      "下单占比%": 0.12,
+      "下单UV占比%": 0.16,
+      "价值分数量占比%": 0.2,
+      "变体数": 2,
+      "价值分均值": 4.7407407407407405,
+      "城市": "宁波（宁海）",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.07,
+      "点击激活率": 0.8473488252664014,
+      "激活成本": 54.17515151515151,
+      "下单成本": 170.2647619047619,
+      "下单UV成本": 275.0430769230769,
+      "ROI": 0.03579858819317813,
+      "是否优质": true
+    },
+    {
+      "核心名": "大理既下山·兰往洱海酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.1,
+      "曝光占比%": 0.1,
+      "点击占比%": 0.13,
+      "激活占比%": 0.13,
+      "下单占比%": 0.11,
+      "下单UV占比%": 0.17,
+      "价值分数量占比%": 0.1,
+      "变体数": 4,
+      "价值分均值": 4.432142857142857,
+      "城市": "大理",
+      "价位区间": "中端（300-600）",
+      "ctr": 7.19,
+      "点击激活率": 0.3392568659127625,
+      "激活成本": 38.42063492063492,
+      "下单成本": 127.39473684210526,
+      "下单UV成本": 172.89285714285714,
+      "ROI": 0.02563519933897955,
+      "是否优质": true
+    },
+    {
+      "核心名": "莫干山裸心谷度假村",
+      "活动类型": "酒店",
+      "消耗占比%": 0.1,
+      "曝光占比%": 0.09,
+      "点击占比%": 0.12,
+      "激活占比%": 0.13,
+      "下单占比%": 0.13,
+      "下单UV占比%": 0.12,
+      "价值分数量占比%": 0.2,
+      "变体数": 1,
+      "价值分均值": 4.41,
+      "城市": "湖州（莫干山）",
+      "价位区间": "高端（800-1500）",
+      "ctr": 6.98,
+      "点击激活率": 0.3546717832432118,
+      "激活成本": 39.74983606557377,
+      "下单成本": 105.42347826086956,
+      "下单UV成本": 242.474,
+      "ROI": 0.04910629593275981,
+      "是否优质": true
+    },
+    {
+      "核心名": "宁波柏悦酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.14,
+      "曝光占比%": 0.11,
+      "点击占比%": 0.04,
+      "激活占比%": 0.13,
+      "下单占比%": 0.15,
+      "下单UV占比%": 0.18,
+      "价值分数量占比%": 0.13,
+      "变体数": 1,
+      "价值分均值": 4.94,
+      "城市": "宁波",
+      "价位区间": "超奢（1500+）",
+      "ctr": 1.96,
+      "点击激活率": 1.0953492548033759,
+      "激活成本": 56.3783606557377,
+      "下单成本": 132.2723076923077,
+      "下单UV成本": 229.272,
+      "ROI": 0.025855752119752957,
+      "是否优质": true
+    },
+    {
+      "核心名": "赏花酒店7折起 至8.31",
+      "活动类型": "通用活动",
+      "消耗占比%": 0.13,
+      "曝光占比%": 0.3,
+      "点击占比%": 0.14,
+      "激活占比%": 0.13,
+      "下单占比%": 0.11,
+      "下单UV占比%": 0.1,
+      "价值分数量占比%": 0.12,
+      "变体数": 1,
+      "价值分均值": 6.13,
+      "城市": "",
+      "价位区间": "",
+      "ctr": 2.4,
+      "点击激活率": 0.31678986272439286,
+      "激活成本": 54.114000000000004,
+      "下单成本": 170.88631578947368,
+      "下单UV成本": 405.855,
+      "ROI": 0.030207832846706334,
+      "是否优质": true
+    },
+    {
+      "核心名": "安吉·翻翻庄园·私汤Resorthotel",
+      "活动类型": "酒店",
+      "消耗占比%": 0.11,
+      "曝光占比%": 0.08,
+      "点击占比%": 0.08,
+      "激活占比%": 0.12,
+      "下单占比%": 0.09,
+      "下单UV占比%": 0.12,
+      "价值分数量占比%": 0.1,
+      "变体数": 1,
+      "价值分均值": 5.15,
+      "城市": "湖州（安吉）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.35,
+      "点击激活率": 0.5190156599552573,
+      "激活成本": 47.97362068965517,
+      "下单成本": 185.498,
+      "下单UV成本": 278.24699999999996,
+      "ROI": 0.024061355558191107,
+      "是否优质": true
+    },
+    {
+      "核心名": "松阳桃野民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.11,
+      "曝光占比%": 0.18,
+      "点击占比%": 0.12,
+      "激活占比%": 0.12,
+      "下单占比%": 0.19,
+      "下单UV占比%": 0.17,
+      "价值分数量占比%": 0.18,
+      "变体数": 2,
+      "价值分均值": 4.36,
+      "城市": "丽水（松阳）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 3.7,
+      "点击激活率": 0.3280009207043388,
+      "激活成本": 48.14157894736842,
+      "下单成本": 85.7521875,
+      "下单UV成本": 196.00500000000002,
+      "ROI": 0.03972201875316592,
+      "是否优质": true
+    },
+    {
+      "核心名": "站内-横版大图-激活-桂林和舍湖畔度假民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.11,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.01,
+      "激活占比%": 0.12,
+      "下单占比%": 0.25,
+      "下单UV占比%": 0.22,
+      "价值分数量占比%": 0.24,
+      "变体数": 1,
+      "价值分均值": 4.67,
+      "城市": "桂林",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 3.92,
+      "点击激活率": 3.2721010332950633,
+      "激活成本": 48.52385964912281,
+      "下单成本": 64.32232558139535,
+      "下单UV成本": 153.6588888888889,
+      "ROI": 0.05571865531877968,
+      "是否优质": true
+    },
+    {
+      "核心名": "婺源·院子里设计师美宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.15,
+      "曝光占比%": 0.16,
+      "点击占比%": 0.16,
+      "激活占比%": 0.12,
+      "下单占比%": 0.24,
+      "下单UV占比%": 0.19,
+      "价值分数量占比%": 0.2,
+      "变体数": 1,
+      "价值分均值": 4.15,
+      "城市": "上饶（婺源）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.52,
+      "点击激活率": 0.24724061810154524,
+      "激活成本": 66.17071428571428,
+      "下单成本": 88.22761904761904,
+      "下单UV成本": 231.5975,
+      "ROI": 0.030238344541715697,
+      "是否优质": true
+    },
+    {
+      "核心名": "西双版纳稷泽万达文华度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.11,
+      "曝光占比%": 0.1,
+      "点击占比%": 0.08,
+      "激活占比%": 0.12,
+      "下单占比%": 0.13,
+      "下单UV占比%": 0.08,
+      "价值分数量占比%": 0.14,
+      "变体数": 2,
+      "价值分均值": 6.945263157894737,
+      "城市": "西双版纳",
+      "价位区间": "中高端（500-900）",
+      "ctr": 4.52,
+      "点击激活率": 0.47663630947314667,
+      "激活成本": 48.93321428571428,
+      "下单成本": 119.14173913043477,
+      "下单UV成本": 391.4657142857142,
+      "ROI": 0.04815601439279485,
+      "是否优质": true
+    },
+    {
+      "核心名": "千岛湖云谷松涧民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.08,
+      "曝光占比%": 0.14,
+      "点击占比%": 0.11,
+      "激活占比%": 0.11,
+      "下单占比%": 0.09,
+      "下单UV占比%": 0.12,
+      "价值分数量占比%": 0.12,
+      "变体数": 1,
+      "价值分均值": 3.24,
+      "城市": "杭州（千岛湖）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 4.07,
+      "点击激活率": 0.3592489663119366,
+      "激活成本": 39.84792452830189,
+      "下单成本": 131.99625,
+      "下单UV成本": 211.19400000000002,
+      "ROI": 0.026080286371771927,
+      "是否优质": true
+    },
+    {
+      "核心名": "邛崃竹上花楸民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.13,
+      "曝光占比%": 0.17,
+      "点击占比%": 0.2,
+      "激活占比%": 0.11,
+      "下单占比%": 0.15,
+      "下单UV占比%": 0.08,
+      "价值分数量占比%": 0.17,
+      "变体数": 3,
+      "价值分均值": 7.346521739130435,
+      "城市": "成都（邛崃）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 6.28,
+      "点击激活率": 0.1843684476899718,
+      "激活成本": 63.82549019607843,
+      "下单成本": 130.204,
+      "下单UV成本": 465.0142857142857,
+      "ROI": 0.05190931154188812,
+      "是否优质": true
+    },
+    {
+      "核心名": "张家界天子山眷界·良舍",
+      "活动类型": "酒店",
+      "消耗占比%": 0.09,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.03,
+      "激活占比%": 0.11,
+      "下单占比%": 0.08,
+      "下单UV占比%": 0.12,
+      "价值分数量占比%": 0.08,
+      "变体数": 2,
+      "价值分均值": 7.64,
+      "城市": "张家界",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.04,
+      "点击激活率": 1.2405740695694478,
+      "激活成本": 44.931372549019606,
+      "下单成本": 176.26923076923077,
+      "下单UV成本": 229.15,
+      "ROI": 0.036674667248527165,
+      "是否优质": true
+    },
+    {
+      "核心名": "五一大牌乐园半价-混投-05.08",
+      "活动类型": "节点活动",
+      "消耗占比%": 0.1,
+      "曝光占比%": 0.09,
+      "点击占比%": 0.01,
+      "激活占比%": 0.11,
+      "下单占比%": 0.09,
+      "下单UV占比%": 0.11,
+      "价值分数量占比%": 0.15,
+      "变体数": 1,
+      "价值分均值": 3.57,
+      "城市": "",
+      "价位区间": "",
+      "ctr": 0.69,
+      "点击激活率": 3.0284675953967293,
+      "激活成本": 48.0458,
+      "下单成本": 160.15266666666668,
+      "下单UV成本": 266.9211111111111,
+      "ROI": 0.031207722631322612,
+      "是否优质": true
+    },
+    {
+      "核心名": "宁万湾阿尔雅酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.13,
+      "曝光占比%": 0.13,
+      "点击占比%": 0.13,
+      "激活占比%": 0.1,
+      "下单占比%": 0.56,
+      "下单UV占比%": 0.16,
+      "价值分数量占比%": 0.29,
+      "变体数": 2,
+      "价值分均值": 7.596500000000001,
+      "城市": "海南（琼海/万宁）",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.03,
+      "点击激活率": 0.2751189316214822,
+      "激活成本": 66.75,
+      "下单成本": 33.375,
+      "下单UV成本": 246.46153846153845,
+      "ROI": 0.09483770287141075,
+      "是否优质": true
+    },
+    {
+      "核心名": "莫干山云端觅境逐溪野奢美宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.12,
+      "曝光占比%": 0.05,
+      "点击占比%": 0.05,
+      "激活占比%": 0.1,
+      "下单占比%": 0.07,
+      "下单UV占比%": 0.1,
+      "价值分数量占比%": 0.12,
+      "变体数": 1,
+      "价值分均值": 5.69,
+      "城市": "湖州（莫干山）",
+      "价位区间": "高端（800-1500）",
+      "ctr": 4.68,
+      "点击激活率": 0.6825420900955559,
+      "激活成本": 69.25488888888889,
+      "下单成本": 259.7058333333333,
+      "下单UV成本": 389.55875,
+      "ROI": 0.029212538545213017,
+      "是否优质": true
+    },
+    {
+      "核心名": "户外游2026",
+      "活动类型": "酒店",
+      "消耗占比%": 0.1,
+      "曝光占比%": 0.09,
+      "点击占比%": 0.04,
+      "激活占比%": 0.09,
+      "下单占比%": 0.09,
+      "下单UV占比%": 0.08,
+      "价值分数量占比%": 0.13,
+      "变体数": 1,
+      "价值分均值": 3.28,
+      "城市": "通用活动",
+      "价位区间": "中端（300-600）",
+      "ctr": 2.59,
+      "点击激活率": 0.7088770742709843,
+      "激活成本": 58.18159090909091,
+      "下单成本": 159.999375,
+      "下单UV成本": 365.7128571428571,
+      "ROI": 0.023062590088242532,
+      "是否优质": true
+    },
+    {
+      "核心名": "三亚亚龙湾人间天堂",
+      "活动类型": "酒店",
+      "消耗占比%": 0.1,
+      "曝光占比%": 0.12,
+      "点击占比%": 0.11,
+      "激活占比%": 0.09,
+      "下单占比%": 0.13,
+      "下单UV占比%": 0.11,
+      "价值分数量占比%": 0.13,
+      "变体数": 1,
+      "价值分均值": 3.22,
+      "城市": "三亚（亚龙湾）",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.84,
+      "点击激活率": 0.2812040646769349,
+      "激活成本": 58.76977272727272,
+      "下单成本": 117.53954545454545,
+      "下单UV成本": 287.31888888888886,
+      "ROI": 0.022414119812674264,
+      "是否优质": true
+    },
+    {
+      "核心名": "香港丽晶酒店-开屏",
+      "活动类型": "酒店",
+      "消耗占比%": 0.06,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.04,
+      "激活占比%": 0.08,
+      "下单占比%": 0.11,
+      "下单UV占比%": 0.1,
+      "价值分数量占比%": 0.12,
+      "变体数": 1,
+      "价值分均值": 5.13,
+      "城市": "香港",
+      "价位区间": "中端（300-600）",
+      "ctr": 11.49,
+      "点击激活率": 0.6555227794165847,
+      "激活成本": 34.642250000000004,
+      "下单成本": 72.93105263157895,
+      "下单UV成本": 173.21125,
+      "ROI": 0.059234027812858574,
+      "是否优质": true
+    },
+    {
+      "核心名": "杭州云中溪民宿(九溪路之江路店）",
+      "活动类型": "酒店",
+      "消耗占比%": 0.09,
+      "曝光占比%": 0.06,
+      "点击占比%": 0.06,
+      "激活占比%": 0.08,
+      "下单占比%": 0.08,
+      "下单UV占比%": 0.07,
+      "价值分数量占比%": 0.09,
+      "变体数": 1,
+      "价值分均值": 6.080000000000001,
+      "城市": "杭州",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 5.31,
+      "点击激活率": 0.4900696414753675,
+      "激活成本": 60.72421052631579,
+      "下单成本": 164.82285714285715,
+      "下单UV成本": 384.58666666666664,
+      "ROI": 0.03161836083760921,
+      "是否优质": true
+    },
+    {
+      "核心名": "莫干山未迟·林栖谷隐度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.07,
+      "曝光占比%": 0.14,
+      "点击占比%": 0.08,
+      "激活占比%": 0.08,
+      "下单占比%": 0.13,
+      "下单UV占比%": 0.11,
+      "价值分数量占比%": 0.15,
+      "变体数": 3,
+      "价值分均值": 3.152,
+      "城市": "湖州（莫干山）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 3.15,
+      "点击激活率": 0.31548431105047753,
+      "激活成本": 47.557567567567574,
+      "下单成本": 79.98318181818182,
+      "下单UV成本": 195.51444444444445,
+      "ROI": 0.03582571336019504,
+      "是否优质": true
+    },
+    {
+      "核心名": "安吉开元嘉乐比度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.09,
+      "曝光占比%": 0.06,
+      "点击占比%": 0.03,
+      "激活占比%": 0.08,
+      "下单占比%": 0.09,
+      "下单UV占比%": 0.1,
+      "价值分数量占比%": 0.11,
+      "变体数": 1,
+      "价值分均值": 4.67,
+      "城市": "湖州（安吉）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 2.38,
+      "点击激活率": 0.9188361408882083,
+      "激活成本": 65.28,
+      "下单成本": 146.88,
+      "下单UV成本": 293.76,
+      "ROI": 0.029807495915032678,
+      "是否优质": true
+    },
+    {
+      "核心名": "黎平龙形冲TEATEL茶主题民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.06,
+      "曝光占比%": 0.05,
+      "点击占比%": 0.05,
+      "激活占比%": 0.07,
+      "下单占比%": 0.08,
+      "下单UV占比%": 0.1,
+      "价值分数量占比%": 0.09,
+      "变体数": 1,
+      "价值分均值": 4.92,
+      "城市": "黔东南（黎平）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 5.74,
+      "点击激活率": 0.46195652173913043,
+      "激活成本": 46.14029411764706,
+      "下单成本": 112.05499999999999,
+      "下单UV成本": 196.09625,
+      "ROI": 0.037634579957546356,
+      "是否优质": true
+    },
+    {
+      "核心名": "恐龙人俱乐部酒店(常州中华恐龙园官方店)",
+      "活动类型": "酒店",
+      "消耗占比%": 0.08,
+      "曝光占比%": 0.16,
+      "点击占比%": 0.13,
+      "激活占比%": 0.07,
+      "下单占比%": 0.1,
+      "下单UV占比%": 0.04,
+      "价值分数量占比%": 0.08,
+      "变体数": 1,
+      "价值分均值": 4.91,
+      "城市": "常州",
+      "价位区间": "中端（300-600）",
+      "ctr": 4.54,
+      "点击激活率": 0.16621092702804138,
+      "激活成本": 62.28774193548387,
+      "下单成本": 113.58352941176472,
+      "下单UV成本": 643.64,
+      "ROI": 0.027971122573695443,
+      "是否优质": true
+    },
+    {
+      "核心名": "上海隐居繁华武康路公馆",
+      "活动类型": "酒店",
+      "消耗占比%": 0.06,
+      "曝光占比%": 0.07,
+      "点击占比%": 0.07,
+      "激活占比%": 0.07,
+      "下单占比%": 0.13,
+      "下单UV占比%": 0.11,
+      "价值分数量占比%": 0.13,
+      "变体数": 1,
+      "价值分均值": 2.89,
+      "城市": "上海",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.3,
+      "点击激活率": 0.3171355498721228,
+      "激活成本": 49.58129032258064,
+      "下单成本": 66.82695652173913,
+      "下单UV成本": 170.78,
+      "ROI": 0.03384471249560839,
+      "是否优质": true
+    },
+    {
+      "核心名": "南山竹海安雲·悦南山温泉度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.06,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.04,
+      "激活占比%": 0.06,
+      "下单占比%": 0.12,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.1,
+      "变体数": 1,
+      "价值分均值": 7.21,
+      "城市": "常州（南山竹海）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 5.23,
+      "点击激活率": 0.544959128065395,
+      "激活成本": 51.97,
+      "下单成本": 74.24285714285713,
+      "下单UV成本": 389.775,
+      "ROI": 0.06474247963568726,
+      "是否优质": true
+    },
+    {
+      "核心名": "泸沽湖漫尘度假民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.07,
+      "曝光占比%": 0.1,
+      "点击占比%": 0.07,
+      "激活占比%": 0.06,
+      "下单占比%": 0.06,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.1,
+      "变体数": 2,
+      "价值分均值": 4.92,
+      "城市": "丽江/凉山（泸沽湖）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 3.84,
+      "点击激活率": 0.3001500750375188,
+      "激活成本": 60.51233333333333,
+      "下单成本": 181.53699999999998,
+      "下单UV成本": 453.8425,
+      "ROI": 0.03523248704120923,
+      "是否优质": true
+    },
+    {
+      "核心名": "20250930霞浦天空之城民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.06,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.04,
+      "激活占比%": 0.06,
+      "下单占比%": 0.02,
+      "下单UV占比%": 0.04,
+      "价值分数量占比%": 0.07,
+      "变体数": 1,
+      "价值分均值": 4.56,
+      "城市": "宁德（霞浦）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 6.52,
+      "点击激活率": 0.4543241927632647,
+      "激活成本": 52.84142857142857,
+      "下单成本": 369.89,
+      "下单UV成本": 493.18666666666667,
+      "ROI": 0.02773797615507313,
+      "是否优质": true
+    },
+    {
+      "核心名": "享也·Daily life度假美墅（杭州湍口镇店）",
+      "活动类型": "通用活动",
+      "消耗占比%": 0.04,
+      "曝光占比%": 0.03,
+      "点击占比%": 0.03,
+      "激活占比%": 0.06,
+      "下单占比%": 0.08,
+      "下单UV占比%": 0.07,
+      "价值分数量占比%": 0.07,
+      "变体数": 1,
+      "价值分均值": 3.7799999999999994,
+      "城市": "",
+      "价位区间": "",
+      "ctr": 5.72,
+      "点击激活率": 0.6373937677053824,
+      "激活成本": 38.22629629629629,
+      "下单成本": 79.39307692307692,
+      "下单UV成本": 172.01833333333332,
+      "ROI": 0.03296160292992026,
+      "是否优质": true
+    },
+    {
+      "核心名": "未装-排转化-携程",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.01,
+      "点击占比%": 0.02,
+      "激活占比%": 0.05,
+      "下单占比%": 0.1,
+      "下单UV占比%": 0.06,
+      "价值分数量占比%": 0.1,
+      "变体数": 6,
+      "价值分均值": 4.642857142857143,
+      "城市": "",
+      "价位区间": "中端（300-600）",
+      "ctr": 9.8,
+      "点击激活率": 0.7568876778686043,
+      "激活成本": 30.9444,
+      "下单成本": 45.506470588235295,
+      "下单UV成本": 154.722,
+      "ROI": 0.08402166466307312,
+      "是否优质": true
+    },
+    {
+      "核心名": "大连金石滩绿发希尔顿度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.03,
+      "激活占比%": 0.05,
+      "下单占比%": 0.16,
+      "下单UV占比%": 0.11,
+      "价值分数量占比%": 0.12,
+      "变体数": 1,
+      "价值分均值": 3.35,
+      "城市": "大连",
+      "价位区间": "高端（800-1500）",
+      "ctr": 5.52,
+      "点击激活率": 0.6991051454138703,
+      "激活成本": 31.9004,
+      "下单成本": 29.537407407407407,
+      "下单UV成本": 88.61222222222221,
+      "ROI": 0.07140976288698575,
+      "是否优质": true
+    },
+    {
+      "核心名": "三亚亚龙湾天域度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.07,
+      "曝光占比%": 0.06,
+      "点击占比%": 0.0,
+      "激活占比%": 0.05,
+      "下单占比%": 0.05,
+      "下单UV占比%": 0.07,
+      "价值分数量占比%": 0.1,
+      "变体数": 1,
+      "价值分均值": 4.43,
+      "城市": "三亚（亚龙湾）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 0.35,
+      "点击激活率": 4.708097928436912,
+      "激活成本": 67.134,
+      "下单成本": 209.79375,
+      "下单UV成本": 279.72499999999997,
+      "ROI": 0.03695295975213751,
+      "是否优质": true
+    },
+    {
+      "核心名": "普陀山花筑奢·竹香居",
+      "活动类型": "酒店",
+      "消耗占比%": 0.06,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.04,
+      "激活占比%": 0.05,
+      "下单占比%": 0.12,
+      "下单UV占比%": 0.07,
+      "价值分数量占比%": 0.13,
+      "变体数": 1,
+      "价值分均值": 3.67,
+      "城市": "舟山",
+      "价位区间": "经济（<300）",
+      "ctr": 6.16,
+      "点击激活率": 0.3961703532518983,
+      "激活成本": 61.965833333333336,
+      "下单成本": 74.35900000000001,
+      "下单UV成本": 247.86333333333334,
+      "ROI": 0.0444196398552966,
+      "是否优质": true
+    },
+    {
+      "核心名": "站内-横版大图-下单-荷悦·麽些雪山设计师度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.04,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.06,
+      "激活占比%": 0.05,
+      "下单占比%": 0.05,
+      "下单UV占比%": 0.02,
+      "价值分数量占比%": 0.04,
+      "变体数": 1,
+      "价值分均值": 5.33,
+      "城市": "",
+      "价位区间": "中高端（500-900）",
+      "ctr": 7.33,
+      "点击激活率": 0.2997002997002997,
+      "激活成本": 44.28208333333333,
+      "下单成本": 118.08555555555556,
+      "下单UV成本": 531.385,
+      "ROI": 0.030091176830358404,
+      "是否优质": true
+    },
+    {
+      "核心名": "桐庐戴家山8号民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.05,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.03,
+      "激活占比%": 0.05,
+      "下单占比%": 0.06,
+      "下单UV占比%": 0.07,
+      "价值分数量占比%": 0.1,
+      "变体数": 1,
+      "价值分均值": 4.07,
+      "城市": "杭州（桐庐）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 6.64,
+      "点击激活率": 0.5357558816678314,
+      "激活成本": 55.44217391304348,
+      "下单成本": 127.51700000000001,
+      "下单UV成本": 212.52833333333334,
+      "ROI": 0.04468423818000737,
+      "是否优质": true
+    },
+    {
+      "核心名": "东驿敦煌酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.04,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.04,
+      "激活占比%": 0.05,
+      "下单占比%": 0.05,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.08,
+      "变体数": 1,
+      "价值分均值": 4.09,
+      "城市": "敦煌",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.52,
+      "点击激活率": 0.3559294612522246,
+      "激活成本": 44.95681818181818,
+      "下单成本": 109.89444444444445,
+      "下单UV成本": 247.2625,
+      "ROI": 0.04548809463626712,
+      "是否优质": true
+    },
+    {
+      "核心名": "云屯·沐云温泉度假酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.04,
+      "曝光占比%": 0.03,
+      "点击占比%": 0.01,
+      "激活占比%": 0.05,
+      "下单占比%": 0.07,
+      "下单UV占比%": 0.08,
+      "价值分数量占比%": 0.07,
+      "变体数": 1,
+      "价值分均值": 5.67,
+      "城市": "",
+      "价位区间": "中高端（500-900）",
+      "ctr": 1.99,
+      "点击激活率": 1.2761020881670533,
+      "激活成本": 45.014545454545456,
+      "下单成本": 82.52666666666667,
+      "下单UV成本": 141.4742857142857,
+      "ROI": 0.05152879877211406,
+      "是否优质": true
+    },
+    {
+      "核心名": "半渡·安那达野奢度假庄园-复制",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.02,
+      "激活占比%": 0.05,
+      "下单占比%": 0.05,
+      "下单UV占比%": 0.06,
+      "价值分数量占比%": 0.04,
+      "变体数": 1,
+      "价值分均值": 4.67,
+      "城市": "迪庆（香格里拉）",
+      "价位区间": "高端（800-1500）",
+      "ctr": 6.14,
+      "点击激活率": 0.8775428799361786,
+      "激活成本": 36.75909090909091,
+      "下单成本": 101.0875,
+      "下单UV成本": 161.74,
+      "ROI": 0.034648200816124644,
+      "是否优质": true
+    },
+    {
+      "核心名": "青城山·山凹凹里民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.05,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.04,
+      "激活占比%": 0.04,
+      "下单占比%": 0.04,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.04,
+      "变体数": 1,
+      "价值分均值": 9.4,
+      "城市": "成都（青城山）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 4.75,
+      "点击激活率": 0.3857457751653196,
+      "激活成本": 56.11761904761905,
+      "下单成本": 168.35285714285715,
+      "下单UV成本": 294.6175,
+      "ROI": 0.03988222016682648,
+      "是否优质": true
+    },
+    {
+      "核心名": "温泉赛里木湖水云杉野奢酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.02,
+      "激活占比%": 0.04,
+      "下单占比%": 0.05,
+      "下单UV占比%": 0.06,
+      "价值分数量占比%": 0.04,
+      "变体数": 1,
+      "价值分均值": 5.17,
+      "城市": "博州",
+      "价位区间": "高端（800-1500）",
+      "ctr": 5.17,
+      "点击激活率": 0.929368029739777,
+      "激活成本": 33.867000000000004,
+      "下单成本": 75.26,
+      "下单UV成本": 135.46800000000002,
+      "ROI": 0.04579679333864824,
+      "是否优质": true
+    },
+    {
+      "核心名": "四姑娘山仰望星空·Vacilando度假庄园（长坪沟斯古拉神山店）",
+      "活动类型": "酒店",
+      "消耗占比%": 0.06,
+      "曝光占比%": 0.05,
+      "点击占比%": 0.06,
+      "激活占比%": 0.04,
+      "下单占比%": 0.05,
+      "下单UV占比%": 0.07,
+      "价值分数量占比%": 0.06,
+      "变体数": 2,
+      "价值分均值": 5.0,
+      "城市": "阿坝（四姑娘山）",
+      "价位区间": "高端（800-1500）",
+      "ctr": 5.76,
+      "点击激活率": 0.23579051873914122,
+      "激活成本": 75.1557894736842,
+      "下单成本": 158.6622222222222,
+      "下单UV成本": 237.9933333333333,
+      "ROI": 0.02801198913134822,
+      "是否优质": true
+    },
+    {
+      "核心名": "图-活动-机票-澳新-429下线",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.01,
+      "点击占比%": 0.0,
+      "激活占比%": 0.04,
+      "下单占比%": 0.06,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.07,
+      "变体数": 1,
+      "价值分均值": 3.1,
+      "城市": "",
+      "价位区间": "中端（300-600）",
+      "ctr": 0.39,
+      "点击激活率": 13.970588235294118,
+      "激活成本": 40.12,
+      "下单成本": 76.228,
+      "下单UV成本": 190.57,
+      "ROI": 0.04066747127039933,
+      "是否优质": true
+    },
+    {
+      "核心名": "西安曲江希尔顿嘉悦里酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.04,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.02,
+      "激活占比%": 0.04,
+      "下单占比%": 0.03,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.07,
+      "变体数": 1,
+      "价值分均值": 6.22,
+      "城市": "西安",
+      "价位区间": "高端（800-1500）",
+      "ctr": 4.48,
+      "点击激活率": 0.6331340133661625,
+      "激活成本": 48.86,
+      "下单成本": 146.58,
+      "下单UV成本": 219.87,
+      "ROI": 0.06365124846500204,
+      "是否优质": true
+    },
+    {
+      "核心名": "重庆匠庐·风吹云台HOTEL",
+      "活动类型": "酒店",
+      "消耗占比%": 0.04,
+      "曝光占比%": 0.11,
+      "点击占比%": 0.07,
+      "激活占比%": 0.04,
+      "下单占比%": 0.02,
+      "下单UV占比%": 0.04,
+      "价值分数量占比%": 0.04,
+      "变体数": 1,
+      "价值分均值": 4.17,
+      "城市": "安顺（黄果树）",
+      "价位区间": "中端（300-600）",
+      "ctr": 3.32,
+      "点击激活率": 0.19672131147540983,
+      "激活成本": 53.55222222222223,
+      "下单成本": 240.985,
+      "下单UV成本": 321.31333333333333,
+      "ROI": 0.025955972363425107,
+      "是否优质": true
+    },
+    {
+      "核心名": "丽江嵌雪楼酒店",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.06,
+      "点击占比%": 0.03,
+      "激活占比%": 0.04,
+      "下单占比%": 0.06,
+      "下单UV占比%": 0.06,
+      "价值分数量占比%": 0.07,
+      "变体数": 1,
+      "价值分均值": 3.8,
+      "城市": "丽江",
+      "价位区间": "中端（300-600）",
+      "ctr": 2.72,
+      "点击激活率": 0.37627268702965916,
+      "激活成本": 41.52470588235294,
+      "下单成本": 70.592,
+      "下单UV成本": 141.184,
+      "ROI": 0.053830462375339984,
+      "是否优质": true
+    },
+    {
+      "核心名": "免签国家酒店5折起",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.02,
+      "激活占比%": 0.04,
+      "下单占比%": 0.09,
+      "下单UV占比%": 0.07,
+      "价值分数量占比%": 0.05,
+      "变体数": 1,
+      "价值分均值": 3.0,
+      "城市": "通用活动",
+      "价位区间": "中端（300-600）",
+      "ctr": 5.44,
+      "点击激活率": 0.517503805175038,
+      "激活成本": 41.18,
+      "下单成本": 43.75375,
+      "下单UV成本": 116.67666666666666,
+      "ROI": 0.029997428791817847,
+      "是否优质": true
+    },
+    {
+      "核心名": "半渡·安那达野奢度假庄园",
+      "活动类型": "酒店",
+      "消耗占比%": 0.04,
+      "曝光占比%": 0.04,
+      "点击占比%": 0.04,
+      "激活占比%": 0.03,
+      "下单占比%": 0.05,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.07,
+      "变体数": 1,
+      "价值分均值": 2.44,
+      "城市": "迪庆（香格里拉）",
+      "价位区间": "高端（800-1500）",
+      "ctr": 6.09,
+      "点击激活率": 0.2775368603642671,
+      "激活成本": 58.0175,
+      "下单成本": 103.14222222222222,
+      "下单UV成本": 232.07,
+      "ROI": 0.023656655319515666,
+      "是否优质": true
+    },
+    {
+      "核心名": "花筑奢·灵果铭墅(北海银滩国际客运港店)",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.02,
+      "激活占比%": 0.03,
+      "下单占比%": 0.03,
+      "下单UV占比%": 0.04,
+      "价值分数量占比%": 0.06,
+      "变体数": 1,
+      "价值分均值": 2.75,
+      "城市": "北海",
+      "价位区间": "经济（<300）",
+      "ctr": 7.66,
+      "点击激活率": 0.39634146341463417,
+      "激活成本": 50.396153846153844,
+      "下单成本": 131.03,
+      "下单UV成本": 218.38333333333333,
+      "ROI": 0.033580096161184465,
+      "是否优质": true
+    },
+    {
+      "核心名": "青城山路之绿谷度假民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.03,
+      "曝光占比%": 0.06,
+      "点击占比%": 0.02,
+      "激活占比%": 0.03,
+      "下单占比%": 0.02,
+      "下单UV占比%": 0.04,
+      "价值分数量占比%": 0.04,
+      "变体数": 6,
+      "价值分均值": 3.4,
+      "城市": "成都（青城山）",
+      "价位区间": "民宿轻奢（300-700）",
+      "ctr": 2.17,
+      "点击激活率": 0.3686635944700461,
+      "激活成本": 56.59583333333333,
+      "下单成本": 226.38333333333333,
+      "下单UV成本": 226.38333333333333,
+      "ROI": 0.025031289111389236,
+      "是否优质": true
+    },
+    {
+      "核心名": "安吉璞园山居温泉度假民宿",
+      "活动类型": "酒店",
+      "消耗占比%": 0.02,
+      "曝光占比%": 0.02,
+      "点击占比%": 0.02,
+      "激活占比%": 0.02,
+      "下单占比%": 0.03,
+      "下单UV占比%": 0.05,
+      "价值分数量占比%": 0.03,
+      "变体数": 2,
+      "价值分均值": 3.75,
+      "城市": "湖州（安吉）",
+      "价位区间": "中高端（500-900）",
+      "ctr": 6.28,
+      "点击激活率": 0.3626772172766238,
+      "激活成本": 46.79636363636364,
+      "下单成本": 102.952,
+      "下单UV成本": 128.69,
+      "ROI": 0.029139793301732848,
+      "是否优质": true
+    }
+  ],
+  "meta": {
+    "剔除规则": "仅保留 活动类型 in (酒店, 节点活动, 通用活动)；已剔除 组件化创意 / 纯日期测试位 / 其他",
+    "剔除的消耗": "2,426 元 / 占大盘 0.1%",
+    "优质判定": "ROI > 大盘 0.0223（节点期激活成本普遍偏高，仅用 ROI 单维度）",
+    "口径说明": "下单次数=订单量(笔单数)，下单人数=下单UV；下单成本=消耗/下单次数，下单UV成本=消耗/下单人数",
+    "脱敏说明": "绝对量（消耗/曝光/点击/激活/下单/下单UV/价值分数量）→ 占大盘百分比；成本率/转化率/价值分均值/ROI 保留原值"
+  }
+};
+renderAll(__DATA);
+
+function fmtNum(n, digits){
+  if (n==null || n==="" || isNaN(n)) return "-";
+  if (typeof digits==="number") return Number(n).toFixed(digits);
+  return Number(n).toLocaleString();
+}
+function costTag(v, threshold=53.13){
+  if (v==null || v==="" || isNaN(v)) return '<span class="tag tag-other">-</span>';
+  const cls = v<=threshold ? 'tag-good' : (v<=threshold*1.5?'tag-warn':'tag-bad');
+  return `<span class="tag ${cls}">${Number(v).toFixed(1)}</span>`;
+}
+// 下单成本评级（五一基准 146.30 = 消耗/下单次数）
+function orderCostTag(v, threshold=146.30){
+  if (v==null || v==="" || isNaN(v)) return '<span class="tag tag-other">-</span>';
+  const cls = v<=threshold ? 'tag-good' : (v<=threshold*1.5?'tag-warn':'tag-bad');
+  return `<span class="tag ${cls}">${Number(v).toFixed(1)}</span>`;
+}
+function typeTag(t){
+  const m = {"酒店":"tag-hotel","节点活动":"tag-node","通用活动":"tag-general","其他":"tag-other"};
+  return `<span class="tag ${m[t]||'tag-other'}">${t}</span>`;
+}
+function rate(cost){
+  if (cost==null || cost==="" || isNaN(cost)) return {cls:"",txt:"-"};
+  if (cost<=40) return {cls:"good",txt:"优质"};
+  if (cost<=60) return {cls:"warn",txt:"观察"};
+  return {cls:"bad",txt:"屏蔽"};
+}
+
+function renderAll(data){
+  // 脱敏版统一工具
+  const pctFmt = v => (v==null||v===""||isNaN(v)) ? "-" : Number(v).toFixed(2)+"%";
+
+  // ===== ② 类型汇总 =====
+  const tbody = document.getElementById('tbl-type');
+  const order = ["酒店","节点活动","通用活动"];
+  const labels = {"酒店":"tag-hotel","节点活动":"tag-node","通用活动":"tag-general"};
+  const rate2 = {"酒店":"观察","节点活动":"规模小/下单弱","通用活动":"观察"};
+  const cls2 = {"酒店":"warn","节点活动":"warn","通用活动":"warn"};
+  const rows = order.map(k => data.type_summary.find(x=>x.活动类型===k)).filter(Boolean);
+  tbody.innerHTML = rows.map(r=>`
+    <tr>
+      <td><span class="tag ${labels[r.活动类型]}">${r.活动类型}</span></td>
+      <td>${r.商品数}</td>
+      <td>${pctFmt(r['消耗占比%'])}</td>
+      <td>${pctFmt(r['激活占比%'])}</td>
+      <td>${costTag(r.激活成本)}</td>
+      <td>${orderCostTag(r.下单成本)}</td>
+      <td><span class="${cls2[r.活动类型]}">${rate2[r.活动类型]}</span></td>
+    </tr>`).join('');
+
+  // ===== ② 城市图（按消耗占比展示） =====
+  const cityData = data.city_topN.slice(0,15).slice().reverse();
+  echarts.init(document.getElementById('chart-city')).setOption({
+    grid:{left:140,right:60,top:10,bottom:20},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},
+      formatter: p=>{
+        const d = cityData[p[0].dataIndex];
+        return `<b>${d.城市}</b><br/>消耗占比：${d['消耗占比%']}%<br/>激活占比：${d['激活占比%']}% · 激活成本：¥${d.激活成本}<br/>下单占比：${d['下单占比%']}% · 下单成本：¥${d.下单成本}`;
+      }
+    },
+    xAxis:{type:'value',name:'消耗占比%',nameTextStyle:{fontSize:11},splitLine:{lineStyle:{type:'dashed',color:'#eef0f3'}}},
+    yAxis:{type:'category',data:cityData.map(d=>d.城市),axisLabel:{fontSize:12}},
+    series:[{
+      type:'bar', data: cityData.map(d=>({
+        value: d['消耗占比%'],
+        itemStyle:{color: d.激活成本<=40?'#00b42a' : d.激活成本<=50?'#ff7d00' : '#d9363e'}
+      })),
+      label:{show:true, position:'right', formatter: p=>p.value.toFixed(2)+'%', fontSize:11}
+    }]
+  });
+
+  // ===== ③ 价位表 =====
+  document.getElementById('tbl-price').innerHTML = data.price_band.map(r=>`
+    <tr>
+      <td>${r.价位区间}</td>
+      <td>${r.商品数}</td>
+      <td>${pctFmt(r['消耗占比%'])}</td>
+      <td>${pctFmt(r['激活占比%'])}</td>
+      <td>${pctFmt(r['下单占比%'])}</td>
+      <td>${costTag(r.激活成本)}</td>
+      <td>${orderCostTag(r.下单成本)}</td>
+    </tr>`).join('');
+
+  // ===== ③ 价位图（双柱，消耗占比替代消耗金额） =====
+  const pb = data.price_band;
+  echarts.init(document.getElementById('chart-price')).setOption({
+    grid:{left:50,right:60,top:40,bottom:40},
+    legend:{data:['激活成本','下单成本','消耗占比%'],top:5,right:10,textStyle:{fontSize:12}},
+    tooltip:{trigger:'axis'},
+    xAxis:{type:'category',data:pb.map(d=>d.价位区间),axisLabel:{fontSize:11,interval:0,rotate:15}},
+    yAxis:[
+      {type:'value',name:'成本(元)',nameTextStyle:{fontSize:11}},
+      {type:'value',name:'消耗占比%',nameTextStyle:{fontSize:11},splitLine:{show:false}}
+    ],
+    series:[
+      {name:'激活成本', type:'bar', data:pb.map(d=>d.激活成本), itemStyle:{color:'#d9363e'}, barWidth:16},
+      {name:'下单成本', type:'bar', data:pb.map(d=>d.下单成本), itemStyle:{color:'#ff7d00'}, barWidth:16},
+      {name:'消耗占比%', type:'line', yAxisIndex:1, data:pb.map(d=>d['消耗占比%']), itemStyle:{color:'#165dff'}, symbolSize:8, smooth:true}
+    ]
+  });
+
+  // ===== ④ 优质商品 Top30 =====
+  const renderRowQ = (r,i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><b>${escape(r.核心名)}</b></td>
+      <td>${r.城市||'-'}</td>
+      <td>${r.价位区间||'-'}</td>
+      <td>${pctFmt(r['消耗占比%'])}</td>
+      <td>${pctFmt(r['激活占比%'])}</td>
+      <td>${pctFmt(r['下单占比%'])}</td>
+      <td>${costTag(r.激活成本)}</td>
+      <td>${orderCostTag(r.下单成本)}</td>
+    </tr>`;
+  document.getElementById('tbl-top-quality').innerHTML = data.top_quality_hotels.map(renderRowQ).join('');
+  document.getElementById('tbl-quality-all').innerHTML = data.quality_all.map(renderRowQ).join('');
+
+  // ===== ⑤ 消耗 Top30 =====
+  document.getElementById('tbl-top-cost').innerHTML = data.top_cost.map((r,i)=>{
+    // 五一基准：激活成本 53.13, 下单成本 146.30
+    const both = (r.激活成本<=53.13) && (r.下单成本<=146.30);
+    const one  = (r.激活成本<=53.13) || (r.下单成本<=146.30);
+    const flag = both?'<span class="flag flag-a"></span><span class="good">优质</span>' : (one?'<span class="flag flag-b"></span><span class="warn">部分达标</span>' : '<span class="flag flag-c"></span><span class="bad">屏蔽候选</span>');
+    return `
+    <tr>
+      <td>${i+1}</td>
+      <td><b>${escape(r.核心名)}</b></td>
+      <td>${typeTag(r.活动类型)}</td>
+      <td>${r.城市||'-'}</td>
+      <td>${r.价位区间||'-'}</td>
+      <td>${pctFmt(r['消耗占比%'])}</td>
+      <td>${pctFmt(r['激活占比%'])}</td>
+      <td>${pctFmt(r['下单占比%'])}</td>
+      <td>${costTag(r.激活成本)}</td>
+      <td>${orderCostTag(r.下单成本)}</td>
+      <td>${flag}</td>
+    </tr>`;
+  }).join('');
+}
+function escape(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
+
+/* ============ 编辑模式功能 ============ */
+let editing = false;
+
+function markEditableElements(){
+  // 选择策略：所有文字型节点允许编辑；图表 div、工具栏、script、style 除外
+  const selectors = [
+    'h1','h2','h3','p','li',
+    '.kpi .label', '.kpi .val', '.kpi .unit',
+    '.banner',
+    'td','th',
+    '.sub',
+    'summary',
+    '.tag'
+  ];
+  const blockedParents = ['CHART-CITY','CHART-PRICE']; // 不处理图表
+  document.querySelectorAll(selectors.join(',')).forEach(el=>{
+    // 排除：工具栏内、图表容器内、脚本/样式
+    if (el.closest('.edit-toolbar') || el.closest('.chart') || el.tagName==='SCRIPT' || el.tagName==='STYLE') return;
+    el.setAttribute('data-editable','1');
+  });
+}
+
+function toggleEdit(){
+  editing = !editing;
+  const btn = document.getElementById('btnToggleEdit');
+  const btnSave = document.getElementById('btnSave');
+  const btnReset = document.getElementById('btnReset');
+  const status = document.getElementById('editStatus');
+  if (editing){
+    markEditableElements();
+    document.querySelectorAll('[data-editable]').forEach(el=>{
+      el.setAttribute('contenteditable','true');
+      el.setAttribute('spellcheck','false');
+    });
+    document.body.classList.add('editing');
+    btn.textContent = '🔒 关闭编辑';
+    btn.style.background = 'var(--gray-6)';
+    btnSave.style.display = 'inline-flex';
+    btnReset.style.display = 'inline-flex';
+    status.textContent = '可直接在页面上修改';
+  } else {
+    document.querySelectorAll('[data-editable]').forEach(el=>{
+      el.removeAttribute('contenteditable');
+    });
+    document.body.classList.remove('editing');
+    btn.textContent = '✏️ 开启编辑';
+    btn.style.background = 'var(--brand)';
+    status.textContent = '';
+  }
+}
+
+function saveAsHTML(){
+  // 关闭编辑态，清理 contenteditable 属性
+  const wasEditing = editing;
+  if (wasEditing) toggleEdit();
+  // 克隆 DOM 并清理
+  const clone = document.documentElement.cloneNode(true);
+  // 移除编辑工具栏
+  clone.querySelectorAll('.edit-toolbar, .edit-hint').forEach(n=>n.remove());
+  // 移除所有 data-editable 标记
+  clone.querySelectorAll('[data-editable]').forEach(n=>{
+    n.removeAttribute('data-editable');
+    n.removeAttribute('contenteditable');
+    n.removeAttribute('spellcheck');
+  });
+  const html = '<!DOCTYPE html>\n<html lang="zh-CN">' + clone.innerHTML + '</html>';
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const ts = new Date().toISOString().replace(/[:T]/g,'-').slice(0,16);
+  a.href = url;
+  a.download = `Y25M5_携程iOS选品报告_脱敏版_${ts}.html`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  document.getElementById('editStatus').textContent = '✓ 已下载';
+  if (wasEditing) setTimeout(toggleEdit, 200);
+}
+
+// 防止误触：Ctrl+S/Cmd+S 也能触发保存
+document.addEventListener('keydown',e=>{
+  if ((e.ctrlKey||e.metaKey) && e.key==='s'){
+    if (editing){ e.preventDefault(); saveAsHTML(); }
+  }
+});
+</script>
+
+
+</body></html>
